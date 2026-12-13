@@ -62,7 +62,7 @@ export function LegalDocumentPage({ doc }: { doc: LegalDoc }) {
 
         <div className="legal-prose max-w-3xl text-ink">
           {doc.sections.map((s) => (
-            <section key={s.id} id={s.id} aria-labelledby={`${s.id}-t`} className="mb-10 scroll-mt-28">
+            <section key={s.id} id={s.id} aria-labelledby={`${s.id}-t`} className="mb-10 scroll-mt-4">
               <h2 id={`${s.id}-t`} className="text-2xl font-semibold">
                 {s.title}
               </h2>

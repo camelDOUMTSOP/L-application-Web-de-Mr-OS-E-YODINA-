@@ -45,12 +45,12 @@ export function DomainsPage() {
               key={it.id}
               id={it.id}
               aria-labelledby={`${it.id}-title`}
-              className="scroll-mt-28 overflow-hidden rounded-[var(--radius-card)] border border-line bg-white shadow-card"
+              className="scroll-mt-4 overflow-hidden rounded-[var(--radius-card)] border border-line bg-white shadow-card"
             >
               <div className="grid lg:grid-cols-[0.9fr_1.1fr]">
                 <div className="hero-bg p-8 text-white sm:p-10">
                   <div className="flex items-center gap-4">
-                    <IconBadge icon={icons[i] ?? Sprout} className="bg-white/10 text-gold" />
+                    <IconBadge icon={icons[i] ?? Sprout} tone="onDark" />
                     <p className="font-display text-5xl font-semibold leading-none text-gold/90" aria-hidden="true">
                       {String(i + 1).padStart(2, '0')}
                     </p>

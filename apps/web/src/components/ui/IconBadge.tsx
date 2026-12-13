@@ -1,7 +1,8 @@
 import type { LucideIcon } from 'lucide-react';
 
-type Tone = 'navy' | 'sky' | 'gold' | 'crimson' | 'emerald';
+type Tone = 'onDark' | 'navy' | 'sky' | 'gold' | 'crimson' | 'emerald';
 const tones: Record<Tone, string> = {
+  onDark: 'bg-white/10 text-gold',
   navy: 'bg-navy text-gold',
   sky: 'bg-sky-100 text-sky-700',
   gold: 'bg-gold-100 text-navy',

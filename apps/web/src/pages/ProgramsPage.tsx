@@ -36,7 +36,7 @@ export function ProgramsPage() {
               key={it.id}
               id={it.id}
               aria-labelledby={`${it.id}-title`}
-              className="scroll-mt-28 rounded-[var(--radius-card)] border border-line bg-white p-8 shadow-card sm:p-10"
+              className="scroll-mt-4 rounded-[var(--radius-card)] border border-line bg-white p-8 shadow-card sm:p-10"
             >
               <div className="grid gap-8 lg:grid-cols-[1fr_1.1fr] lg:gap-12">
                 <div>

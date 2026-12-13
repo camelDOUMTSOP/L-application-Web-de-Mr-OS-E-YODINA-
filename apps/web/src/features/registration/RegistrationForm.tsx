@@ -307,11 +307,11 @@ export function RegistrationForm() {
                 <li key={k}>
                   <a
                     href={`#${k}`}
+                    className="inline-flex min-h-8 items-center py-1 underline"
                     onClick={(e) => {
                       e.preventDefault();
                       focusField(k);
                     }}
-                    className="underline"
                   >
                     {d.fieldLabels[k as keyof typeof d.fieldLabels] ?? k}
                   </a>
@@ -364,6 +364,7 @@ export function RegistrationForm() {
               disabled={submitting}
               aria-busy={submitting}
               data-testid="btn-submit"
+              className="hover:bg-[#0c6a44]!"
             >
               {submitting ? <Loader2 aria-hidden="true" className="size-5 animate-spin" /> : null}
               {submitting ? d.nav.confirming : d.nav.confirm}

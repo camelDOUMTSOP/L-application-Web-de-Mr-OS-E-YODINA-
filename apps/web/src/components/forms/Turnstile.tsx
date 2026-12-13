@@ -21,7 +21,11 @@ interface TurnstileApi {
   remove: (widgetId?: string) => void;
 }
 
-const getApi = () => (window as Window & { turnstile?: TurnstileApi }).turnstile;
+/** Attention : un élément `id="turnstile"` serait exposé comme `window.turnstile` ; on vérifie donc `render`. */
+const getApi = (): TurnstileApi | undefined => {
+  const api = (window as Window & { turnstile?: unknown }).turnstile as Partial<TurnstileApi> | undefined;
+  return api && typeof api.render === 'function' ? (api as TurnstileApi) : undefined;
+};
 
 let scriptPromise: Promise<TurnstileApi> | null = null;
 
@@ -65,7 +69,7 @@ interface TurnstileProps {
 }
 
 /** Widget Cloudflare Turnstile, accessible, thème clair, langue = langue du site. */
-export function Turnstile({ onToken, resetSignal = 0, id = 'turnstile', error }: TurnstileProps) {
+export function Turnstile({ onToken, resetSignal = 0, id = 'turnstile-widget', error }: TurnstileProps) {
   const t = useDict().form.turnstile;
   const locale = useLocale();
   const containerRef = useRef<HTMLDivElement>(null);

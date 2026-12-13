@@ -154,7 +154,7 @@ export function ContactForm() {
               <li key={k}>
                 <a
                   href={`#${k}`}
-                  className="underline"
+                  className="inline-flex min-h-8 items-center py-1 underline"
                   onClick={(ev) => {
                     ev.preventDefault();
                     focusField(k);

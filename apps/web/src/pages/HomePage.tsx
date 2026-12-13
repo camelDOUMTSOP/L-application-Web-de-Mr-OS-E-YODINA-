@@ -123,7 +123,7 @@ export function HomePage() {
               className="card-lift group relative flex flex-col overflow-hidden rounded-[var(--radius-card)] border border-line bg-white shadow-card"
             >
               <div className="hero-bg flex items-center justify-between px-7 py-6">
-                <IconBadge icon={programIcons[i] ?? Compass} tone="gold" className="bg-white/10 text-gold" />
+                <IconBadge icon={programIcons[i] ?? Compass} tone="onDark" />
                 <span className="rounded-full bg-gold px-3 py-1 text-xs font-bold uppercase tracking-wider text-navy-900">
                   {d.common.free}
                 </span>

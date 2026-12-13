@@ -1,7 +1,8 @@
+/* global process, console */
 // Pré-rendu statique : écrit dist/<lang>/<route>/index.html pour chaque route × langue,
 // plus dist/index.html (aiguillage de langue), dist/404.html, sitemap.xml et robots.txt.
 // Prérequis : `vite build` (dist/) et `vite build --ssr` (dist-server/) — voir `npm run build`.
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -120,5 +121,8 @@ await write(
 
 // --- robots.txt ---
 await write('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${siteUrl}/sitemap.xml\n`);
+
+// Le bundle SSR n'est plus utile (et ne doit pas être linté ni déployé).
+await rm(path.join(root, 'dist-server'), { recursive: true, force: true });
 
 console.log(`[prerender] ${pages.length} pages + 404.html + index.html + sitemap.xml + robots.txt`);

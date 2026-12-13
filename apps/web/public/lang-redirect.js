@@ -1,3 +1,4 @@
+/* global window, navigator */
 // Aiguillage de langue de la page racine : FR par défaut, EN si le navigateur est en anglais.
 (function () {
   var lang = (navigator.language || 'fr').toLowerCase();

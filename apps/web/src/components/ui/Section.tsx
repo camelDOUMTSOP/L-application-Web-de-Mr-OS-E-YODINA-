@@ -23,7 +23,7 @@ export function Section({ id, tone = 'white', labelledBy, className = '', childr
     <section
       id={id}
       aria-labelledby={labelledBy}
-      className={`${tones[tone]} scroll-mt-20 py-16 sm:py-20 lg:py-24 ${className}`}
+      className={`${tones[tone]} py-16 sm:py-20 lg:py-24 ${className}`}
     >
       <Container>{children}</Container>
     </section>

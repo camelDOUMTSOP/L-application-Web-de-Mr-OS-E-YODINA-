@@ -119,7 +119,7 @@ export function StepPersonal({ values, set, err }: StepProps) {
                 </>
               );
             }}
-            className="w-[7.75rem] shrink-0 sm:w-36"
+            className="w-[8.75rem] shrink-0 sm:w-40"
             listClassName="!right-auto w-[min(21rem,calc(100vw-3.5rem))]"
             inputClassName="pr-8"
           />
