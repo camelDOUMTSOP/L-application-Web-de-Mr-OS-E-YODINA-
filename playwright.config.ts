@@ -9,7 +9,13 @@ export default defineConfig({
   workers: 1,
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : 'list',
-  use: { baseURL: 'http://localhost:4173', trace: 'off', locale: 'fr-FR' },
+  use: {
+    baseURL: 'http://localhost:4173',
+    trace: 'off',
+    locale: 'fr-FR',
+    // Optionnel : navigateur Chromium déjà installé (ex. PW_CHROMIUM_PATH=/opt/pw-browsers/chromium/chrome).
+    launchOptions: process.env.PW_CHROMIUM_PATH ? { executablePath: process.env.PW_CHROMIUM_PATH } : {},
+  },
   projects: [
     { name: 'desktop', use: { ...devices['Desktop Chrome'] } },
     { name: 'mobile', use: { ...devices['Pixel 7'] }, testMatch: /(public|a11y)\.spec\.ts/ },

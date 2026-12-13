@@ -11,7 +11,7 @@ const variants: Record<Variant, string> = {
   primary: 'bg-navy text-white hover:bg-navy-700',
   secondary: 'bg-sky text-navy-900 hover:bg-sky/85',
   gold: 'bg-gold text-navy-900 hover:bg-gold/90',
-  success: 'bg-emerald-700 text-white hover:bg-emerald-700/90',
+  success: 'bg-emerald-700 text-white hover:bg-[#0b5a3a]',
   outline: 'border-2 border-navy text-navy hover:bg-navy hover:text-white',
   ghost: 'text-navy hover:bg-navy-50',
   onDark: 'border-2 border-white/70 text-white hover:bg-white hover:text-navy',

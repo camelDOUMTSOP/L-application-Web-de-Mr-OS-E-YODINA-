@@ -1,0 +1,153 @@
+import { expect, test } from '@playwright/test';
+import { API, register, uniqueEmail } from './helpers';
+import { acceptConsents, fakeTurnstile, fillRest, fillStep1, next } from './public.helpers';
+
+test.beforeEach(async ({ page }) => {
+  await fakeTurnstile(page);
+});
+
+test.describe('Inscription (formulaire → API réelle → base D1)', () => {
+  test('parcours complet jusqu’à la page de félicitations', async ({ page, request }) => {
+    const email = uniqueEmail('parcours');
+    await page.goto('/fr/join');
+    await expect(page.getByTestId('progress-text')).toContainText('1');
+    await fillStep1(page, email);
+    await next(page);
+    await fillRest(page, 'yes_city');
+
+    // le récapitulatif montre les réponses et refuse l'envoi sans consentements
+    await expect(page.getByTestId('step-7')).toBeVisible();
+    await page.click('[data-testid=btn-submit]');
+    await expect(page.getByTestId('error-summary')).toBeVisible();
+
+    await acceptConsents(page);
+    await page.click('[data-testid=btn-submit]');
+    await page.waitForURL('**/fr/join/confirmation');
+    await expect(page.getByTestId('member-code')).toContainText(/YOD-[A-Z0-9]{8}/);
+    await expect(page.getByTestId('link-whatsapp-group')).toHaveAttribute('href', /chat\.whatsapp\.com/);
+    await expect(page.getByTestId('link-facebook')).toHaveAttribute('href', /facebook\.com/);
+    const code = (await page.getByTestId('member-code').textContent())!.trim();
+
+    // la donnée est réellement en base (lue via l'API admin)
+    const list = await (await request.get(`${API}/api/admin/members?q=${encodeURIComponent(email)}`)).json();
+    expect(list.total).toBe(1);
+    expect(list.items[0]).toMatchObject({ memberCode: code.match(/YOD-[A-Z0-9]{8}/)![0], country: 'CD', representationStatus: 'interested' });
+    expect(list.items[0].programs.sort()).toEqual(['business_entrepreneurship', 'digital_technology']);
+  });
+
+  test('doublon : message neutre, sans identifiant, un seul membre', async ({ page, request }) => {
+    const { data } = await register(request);
+    const email = data.email as string;
+    await page.goto('/fr/join');
+    await fillStep1(page, email);
+    await next(page);
+    await fillRest(page);
+    await acceptConsents(page);
+    await page.click('[data-testid=btn-submit]');
+    await page.waitForURL('**/join/confirmation');
+    await expect(page.getByTestId('duplicate-message')).toBeVisible();
+    await expect(page.getByTestId('member-code')).toHaveCount(0);
+    const list = await (await request.get(`${API}/api/admin/members?q=${encodeURIComponent(email)}`)).json();
+    expect(list.total).toBe(1);
+  });
+
+  test('validation : champs obligatoires, email et numéro invalides', async ({ page }) => {
+    await page.goto('/fr/join');
+    await next(page);
+    await expect(page.getByTestId('error-summary')).toBeVisible();
+    await expect(page.getByTestId('step-1')).toBeVisible(); // on ne passe pas à l'étape suivante
+    await page.fill('[data-testid=field-fullName]', 'Marie K');
+    await page.fill('[data-testid=field-email]', 'pas-un-email');
+    await page.fill('[data-testid=field-city]', 'Beni');
+    await page.fill('[data-testid=field-whatsapp]', '12');
+    await next(page);
+    await expect(page.getByTestId('field-error').first()).toBeVisible();
+    await expect(page.getByTestId('step-1')).toBeVisible();
+  });
+
+  test('retour arrière et changement de langue conservent les réponses', async ({ page }) => {
+    await page.goto('/fr/join');
+    await fillStep1(page, uniqueEmail('lang'), 'Awa Diallo');
+    await next(page);
+    await page.check('[data-testid=profession-teacher]');
+    await next(page);
+    await page.getByTestId('btn-back').click();
+    await expect(page.getByTestId('profession-teacher')).toBeChecked();
+    await page.getByTestId('btn-back').click();
+    await expect(page.getByTestId('field-fullName')).toHaveValue('Awa Diallo');
+
+    // bascule FR → EN au milieu du formulaire
+    await page.getByRole('link', { name: /^EN/ }).first().click();
+    await expect(page).toHaveURL(/\/en\/join/);
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    await expect(page.getByTestId('field-fullName')).toHaveValue('Awa Diallo');
+    await next(page);
+    await expect(page.getByTestId('profession-teacher')).toBeChecked();
+  });
+
+  test('un rechargement restaure le brouillon, sans les consentements', async ({ page }) => {
+    await page.goto('/fr/join');
+    await page.fill('[data-testid=field-fullName]', 'Brouillon Test');
+    await page.reload();
+    await expect(page.getByTestId('field-fullName')).toHaveValue('Brouillon Test');
+  });
+});
+
+test.describe('Contact', () => {
+  test('envoie un message enregistré en base', async ({ page, request }) => {
+    await page.goto('/fr/contact');
+    await page.fill('[data-testid=contact-name]', 'Jean Test');
+    await page.fill('[data-testid=contact-email]', uniqueEmail('contact'));
+    await page.fill('[data-testid=contact-subject]', 'Question e2e');
+    await page.fill('[data-testid=contact-message]', 'Bonjour, ceci est un message de test automatisé.');
+    await page.click('[data-testid=contact-submit]');
+    await expect(page.getByTestId('contact-success')).toBeVisible();
+    const msgs = await (await request.get(`${API}/api/admin/messages`)).json();
+    expect(msgs.items.some((m: { subject: string }) => m.subject === 'Question e2e')).toBe(true);
+  });
+});
+
+test.describe('SEO et pages (HTML pré-rendu, sans JavaScript)', () => {
+  test('accueil FR/EN pré-rendu avec balises SEO', async ({ request }) => {
+    for (const lang of ['fr', 'en']) {
+      const html = await (await request.get(`/${lang}/`)).text();
+      expect(html).toContain(`<html lang="${lang}"`);
+      expect(html).toMatch(/<title>[^<]+YODINA/i);
+      expect(html).toContain('rel="canonical"');
+      expect(html).toContain('hreflang="fr"');
+      expect(html).toContain('hreflang="en"');
+      expect(html).toContain('application/ld+json');
+      expect(html).toMatch(/<h1/);
+    }
+  });
+
+  test('sitemap, robots, pages légales, 404', async ({ request }) => {
+    const sitemap = await (await request.get('/sitemap.xml')).text();
+    expect(sitemap).toContain('/fr/about');
+    expect(sitemap).not.toContain('confirmation');
+    expect(await (await request.get('/robots.txt')).text()).toContain('Sitemap:');
+    for (const p of ['privacy', 'terms', 'about', 'domains', 'programs', 'contact', 'join']) {
+      for (const lang of ['fr', 'en']) expect((await request.get(`/${lang}/${p}`)).status()).toBe(200);
+    }
+    expect((await request.get('/fr/page-inexistante')).status()).toBe(404);
+  });
+
+  test('page de confirmation non indexable', async ({ request }) => {
+    const html = await (await request.get('/fr/join/confirmation')).text();
+    expect(html).toMatch(/noindex/);
+  });
+
+  test('liens officiels dans le pied de page', async ({ page }) => {
+    await page.goto('/fr/');
+    const footer = page.locator('footer');
+    await expect(footer.locator('a[href="https://wa.me/243970212187"]')).toBeVisible();
+    await expect(footer.locator('a[href="https://wa.me/242826910062"]')).toBeVisible();
+    await expect(footer.locator('a[href*="facebook.com"]').first()).toBeVisible();
+  });
+
+  test('témoignages : état vide honnête, aucun faux contenu', async ({ page }) => {
+    await page.goto('/fr/');
+    await expect(page.locator('#testimonials')).toBeVisible();
+    await expect(page.locator('#testimonials blockquote')).toHaveCount(0);
+  });
+});

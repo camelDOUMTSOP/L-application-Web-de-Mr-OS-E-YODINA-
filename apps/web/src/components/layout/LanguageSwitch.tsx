@@ -40,7 +40,7 @@ export function LanguageSwitch({ tone = 'light' }: { tone?: 'light' | 'dark' }) 
             to={`${switchedPath(pathname, l)}${search}${hash}`}
             hrefLang={l}
             lang={l}
-            aria-label={d.layout.switchTo[l]}
+            aria-label={`${l.toUpperCase()} — ${d.layout.switchTo[l]}`}
             className={`${base} ${dark ? 'text-white hover:bg-white/15' : 'text-navy hover:bg-navy-50'}`}
           >
             {l.toUpperCase()}
