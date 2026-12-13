@@ -46,7 +46,7 @@ export function buildHead(locale: Locale, siteName: string, p: SeoProps): HeadDa
       if (l !== locale) tags.push(meta({ property: 'og:locale:alternate', content: OG_LOCALE[l] }));
     }
   }
-  const image = `${SITE.siteUrl}/og-image.png`;
+  const image = `${SITE.siteUrl}/brand/og-image.png`;
   tags.push(
     meta({ property: 'og:type', content: 'website' }),
     meta({ property: 'og:site_name', content: siteName }),

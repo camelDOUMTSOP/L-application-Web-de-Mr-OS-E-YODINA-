@@ -20,7 +20,7 @@ Cloudflare D1 ; Turnstile ; Resend ; Playwright. Pages (web, admin) + Worker (ap
 - Jamais de secret dans Git (`.dev.vars`, `.env` ignorés ; seuls les `*.example` sont commités).
 - Jamais de fausses données présentées comme réelles (pas de faux témoignages, chiffres, logos, partenaires).
   Pas de promesse de revenus ni de réussite garantie.
-- Logo officiel non fourni → composant `Logo` provisoire à remplacer ; ne pas inventer de symbole.
+- Logo : proposition n°3 intégrée (`design/logos/`, `python3 design/logos/process.py <1-4>` régénère `public/brand/`). Fichiers raster : à remplacer par un SVG officiel ; ne pas redessiner de symbole.
 - Données personnelles : ne jamais les journaliser, ne jamais les exposer par un endpoint public.
 - Admin : accès via Cloudflare Access ; le Worker revalide le JWT et lit le rôle dans `admin_users`.
   Toute action admin sensible est écrite dans `audit_logs`.

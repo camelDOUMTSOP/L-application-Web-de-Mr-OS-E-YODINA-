@@ -77,7 +77,9 @@ const rootPage = `<!doctype html>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#12345A" />
     <meta name="robots" content="noindex, follow" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/brand/favicon-32.png" type="image/png" sizes="32x32" />
+    <link rel="icon" href="/brand/favicon-192.png" type="image/png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png" />
     <title>YODINA — Your Dream In Action</title>
     <link rel="canonical" href="${rootUrl(DEFAULT_LOCALE)}">
     ${alternates}
