@@ -1,3 +1,9 @@
+import { PageShell } from '../components/layout/PageShell';
+
 export function HomePage() {
-  return <main>YODINA</main>;
+  return (
+    <PageShell>
+      <h1>HomePage</h1>
+    </PageShell>
+  );
 }

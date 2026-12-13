@@ -1,7 +1,7 @@
 import { BrowserRouter, Navigate, Route, Routes, useParams } from 'react-router';
 import { DEFAULT_LOCALE } from '@yodina/shared';
 import { I18nProvider, isLocale } from '../i18n';
-import { routes } from './routes';
+import { notFoundRoute, routes } from './routes';
 
 function LocaleLayout() {
   const { lang } = useParams();
@@ -12,6 +12,7 @@ function LocaleLayout() {
         {routes.map((r) => (
           <Route key={r.path || 'home'} path={r.path || undefined} index={!r.path} element={<r.element />} />
         ))}
+        <Route path="*" element={<notFoundRoute.element />} />
       </Routes>
     </I18nProvider>
   );
