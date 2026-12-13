@@ -22,7 +22,7 @@ export default defineConfig({
   ],
   webServer: [
     { command: 'node e2e/start-api.mjs', url: 'http://localhost:8787/api/health', reuseExistingServer: !process.env.CI, timeout: 120_000 },
-    { command: 'npm run build -w @yodina/web && npm run preview -w @yodina/web', url: 'http://localhost:4173/fr/', reuseExistingServer: !process.env.CI, timeout: 240_000 },
-    { command: 'npm run build -w @yodina/admin && npm run preview -w @yodina/admin', url: 'http://localhost:4174/', reuseExistingServer: !process.env.CI, timeout: 240_000 },
+    { command: 'npm run build -w @yodina/web && node e2e/serve-static.mjs apps/web/dist 4173', url: 'http://localhost:4173/fr/', reuseExistingServer: !process.env.CI, timeout: 240_000 },
+    { command: 'npm run build -w @yodina/admin && node e2e/serve-static.mjs apps/admin/dist 4174 --spa', url: 'http://localhost:4174/', reuseExistingServer: !process.env.CI, timeout: 240_000 },
   ],
 });

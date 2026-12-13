@@ -39,7 +39,8 @@ Sans clé Resend, les emails restent dans la boîte d'envoi (`email_outbox`).
 ```bash
 npm run typecheck && npm run lint && npm test   # types, qualité, tests unitaires/intégration
 npm run build                                   # build web + admin
-npm run e2e                                     # Playwright (bout en bout)
+npm run e2e                                     # Playwright (bout en bout) : API réelle + D1 locale, 51 tests
+# Si Chromium est déjà installé ailleurs : PW_CHROMIUM_PATH=/chemin/vers/chrome npm run e2e
 ```
 
 ## Documentation

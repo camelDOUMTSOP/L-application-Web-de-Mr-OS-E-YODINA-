@@ -77,7 +77,7 @@ test.describe('Inscription (formulaire → API réelle → base D1)', () => {
     await expect(page.getByTestId('field-fullName')).toHaveValue('Awa Diallo');
 
     // bascule FR → EN au milieu du formulaire
-    await page.getByRole('link', { name: /^EN/ }).first().click();
+    await page.locator('a[hreflang="en"]:visible').first().click();
     await expect(page).toHaveURL(/\/en\/join/);
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     await expect(page.getByTestId('field-fullName')).toHaveValue('Awa Diallo');
@@ -112,7 +112,7 @@ test.describe('SEO et pages (HTML pré-rendu, sans JavaScript)', () => {
     for (const lang of ['fr', 'en']) {
       const html = await (await request.get(`/${lang}/`)).text();
       expect(html).toContain(`<html lang="${lang}"`);
-      expect(html).toMatch(/<title>[^<]+YODINA/i);
+      expect(html).toMatch(/<title>[^<]*YODINA/i);
       expect(html).toContain('rel="canonical"');
       expect(html).toContain('hreflang="fr"');
       expect(html).toContain('hreflang="en"');

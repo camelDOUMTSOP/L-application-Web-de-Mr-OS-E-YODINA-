@@ -116,9 +116,7 @@ export function Header() {
         </nav>
 
         <div className="flex items-center gap-2 sm:gap-3">
-          <div className="hidden sm:block">
-            <LanguageSwitch />
-          </div>
+          <LanguageSwitch />
           <Link
             to={localePath(locale, 'join')}
             className={`${buttonClass('primary', 'md')} max-sm:hidden whitespace-nowrap`}
@@ -162,7 +160,6 @@ export function Header() {
             <Link to={localePath(locale, 'join')} className={`${buttonClass('primary', 'lg')} flex-1 uppercase tracking-wide`}>
               {d.common.joinCta}
             </Link>
-            <LanguageSwitch />
           </div>
           <div className="mt-4 border-t border-line pt-3 text-sm text-ink-soft">
             <ContactList tone="light" />
