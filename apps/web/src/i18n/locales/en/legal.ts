@@ -133,7 +133,7 @@ export const legal: LegalDict = {
         id: 'mineurs',
         title: '9. Minors',
         paragraphs: [
-          'Registration with YODINA is reserved for people aged at least {minAge}. If we find that a younger person has registered, we delete their record. A parent or guardian who believes a minor has submitted their data can contact us at any time. [Minimum age to be confirmed by YODINA’s management.]',
+          'Registration with YODINA is reserved for people aged at least {minAge}. If we find that a younger person has registered, we delete their record. A parent or guardian who believes a minor has submitted their data can contact us at any time.',
         ],
         items: [],
         after: [],
@@ -203,7 +203,7 @@ export const legal: LegalDict = {
         id: 'inscription',
         title: '3. Registration and eligibility',
         paragraphs: [
-          'Registration is open to people aged at least {minAge} [minimum age to be confirmed by YODINA’s management].',
+          'Registration is open to people aged at least {minAge}.',
           'You undertake to provide accurate and up-to-date information, to register only once and to tell us about any change to your contact details.',
         ],
         items: [],

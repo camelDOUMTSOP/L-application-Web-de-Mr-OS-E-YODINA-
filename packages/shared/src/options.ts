@@ -117,4 +117,4 @@ export type TestimonialStatus = (typeof TESTIMONIAL_STATUSES)[number];
 /** Version des textes légaux acceptés (à incrémenter à chaque changement). */
 export const LEGAL_VERSION = '2026-12-draft';
 /** Âge minimum déclaré. Valeur à confirmer par la direction de YODINA. */
-export const MIN_AGE = 16;
+export const MIN_AGE = 18;

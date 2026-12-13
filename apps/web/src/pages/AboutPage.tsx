@@ -28,6 +28,46 @@ export function AboutPage() {
         </div>
       </Section>
 
+      <Section labelledBy="about-founder">
+        <div className="grid items-start gap-10 lg:grid-cols-[0.8fr_1.2fr]">
+          <figure className="mx-auto w-full max-w-sm lg:sticky lg:top-28">
+            <img
+              src="/team/founder.webp"
+              alt={a.founder.photoAlt}
+              width={900}
+              height={1350}
+              loading="lazy"
+              className="h-auto w-full rounded-[var(--radius-card)] shadow-card"
+            />
+            <figcaption className="mt-3 text-center text-sm font-semibold text-ink-soft">{a.founder.caption}</figcaption>
+          </figure>
+          <div>
+            <SectionHeading id="about-founder" eyebrow={a.founder.eyebrow} title={a.founder.title} />
+            <p className="mt-4 text-xl font-semibold leading-snug text-navy">{a.founder.lead}</p>
+            <div className="mt-6 space-y-5 text-lg leading-relaxed text-ink-soft">
+              {a.founder.paragraphs.map((p) => (
+                <p key={p}>{p}</p>
+              ))}
+            </div>
+            <h3 className="mt-10 text-2xl font-semibold">{a.founder.callTitle}</h3>
+            <div className="mt-4 space-y-5 text-lg leading-relaxed text-ink-soft">
+              {a.founder.callParagraphs.map((p) => (
+                <p key={p}>{p}</p>
+              ))}
+            </div>
+            <div className="mt-10 rounded-[var(--radius-card)] border-l-4 border-gold bg-mist p-6 sm:p-8">
+              <h3 className="text-2xl font-semibold">{a.founder.messageTitle}</h3>
+              <div className="mt-4 space-y-4 text-lg leading-relaxed text-ink-soft">
+                {a.founder.messageParagraphs.map((p) => (
+                  <p key={p}>{p}</p>
+                ))}
+              </div>
+              <p className="mt-6 text-lg font-semibold text-navy">{a.founder.closing}</p>
+            </div>
+          </div>
+        </div>
+      </Section>
+
       <Section tone="mist" labelledBy="about-mission">
         <div className="grid gap-6 lg:grid-cols-2">
           <article

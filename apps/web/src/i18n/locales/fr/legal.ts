@@ -163,7 +163,7 @@ export const legal: LegalDict = {
         id: 'mineurs',
         title: '9. Mineurs',
         paragraphs: [
-          'L’inscription à YODINA est réservée aux personnes âgées d’au moins {minAge} ans. Si nous constatons qu’une personne plus jeune s’est inscrite, nous supprimons son dossier. Un parent ou tuteur qui pense qu’un mineur a transmis ses données peut nous contacter à tout moment. [Âge minimum à confirmer par la direction de YODINA.]',
+          'L’inscription à YODINA est réservée aux personnes âgées d’au moins {minAge} ans. Si nous constatons qu’une personne plus jeune s’est inscrite, nous supprimons son dossier. Un parent ou tuteur qui pense qu’un mineur a transmis ses données peut nous contacter à tout moment.',
         ],
         items: [],
         after: [],
@@ -233,7 +233,7 @@ export const legal: LegalDict = {
         id: 'inscription',
         title: '3. Inscription et conditions d’accès',
         paragraphs: [
-          'L’inscription est ouverte aux personnes âgées d’au moins {minAge} ans [âge minimum à confirmer par la direction de YODINA].',
+          'L’inscription est ouverte aux personnes âgées d’au moins {minAge} ans.',
           'Vous vous engagez à fournir des informations exactes et à jour, à ne vous inscrire qu’une seule fois et à nous signaler tout changement de coordonnées.',
         ],
         items: [],

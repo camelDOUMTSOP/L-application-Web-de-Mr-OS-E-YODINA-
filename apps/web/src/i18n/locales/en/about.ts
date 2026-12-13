@@ -13,6 +13,31 @@ export const about: Dict['about'] = {
       'Our area of activity is international, with a base in the Democratic Republic of the Congo, in the city of Beni.',
     ],
   },
+  founder: {
+    eyebrow: 'Meet the founder',
+    title: 'Meet the founder of YODINA',
+    lead: 'A visionary mind. Multidisciplinary experience. One mission: turning ambitions into action.',
+    photoAlt: 'Portrait of the founder of YODINA, in a navy suit, seated in an office in front of the YODINA logo.',
+    caption: 'The founder of YODINA',
+    paragraphs: [
+      'I am the founder of YODINA – Your Dream In Action, an international community born from a deep conviction: every human being has immense potential, but that potential can only produce results when it is backed by discipline, vision, courage and action.',
+      'My professional background rests on two complementary fields: medical biology and entrepreneurship. I gained 5 years of experience in medical analysis laboratories, an environment that taught me rigour, precision, responsibility and a sense of commitment. To this I add 2 years of experience in business, which strengthened my entrepreneurial spirit, my ability to spot opportunities and my drive to create value.',
+      'Beyond my own path, I carry an ambition: to help bring about a generation that is aware of its potential, able to think differently, to keep learning and to build its own future.',
+    ],
+    callTitle: 'YODINA is a call to awaken minds!',
+    callParagraphs: [
+      'We want to encourage those who have lost confidence, who doubt their abilities or who remain trapped by fear, procrastination and a lack of vision. It is time to break out of inertia, to awaken our intelligence, to develop our skills and to turn our ideas into concrete projects.',
+      'I deeply believe that social origin, past difficulties or present circumstances must not define our future for good. What matters is our will to learn, our ability to grow and our determination to move forward.',
+      'Through YODINA, our mission is to promote personal development, entrepreneurship, digital skills, leadership, training and solidarity, in order to create an environment where ambitions can become projects and where talents can find opportunities to express themselves.',
+    ],
+    messageTitle: 'My message to young people and to the ambitious',
+    messageParagraphs: [
+      'Do not spend your whole life waiting for the perfect moment. Start with what you have, learn what you do not know, and gradually build what you wish to become.',
+      'Your potential deserves better than inaction. Your dreams deserve better than excuses. Your future deserves your commitment today.',
+      'I am not inviting you to believe in miracles, but to believe in the power of learning, work, discipline and action.',
+    ],
+    closing: 'Welcome to YODINA. Your Dream In Action: your dreams in action!',
+  },
   mission: {
     eyebrow: 'Our mission',
     title: 'Giving everyone the means to move forward',
