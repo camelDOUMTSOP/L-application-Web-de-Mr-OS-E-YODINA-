@@ -1,1 +1,47 @@
-export const layout = {};
+export const layout = {
+  nav: {
+    home: 'Accueil',
+    about: 'À propos',
+    domains: 'Nos objectifs',
+    programs: 'Nos accompagnements',
+    testimonials: 'Témoignages',
+    contact: 'Contact',
+  },
+  primaryNav: 'Navigation principale',
+  mobileNav: 'Navigation mobile',
+  menuOpen: 'Ouvrir le menu',
+  menuClose: 'Fermer le menu',
+  menuLabel: 'Menu',
+  homeLink: 'YODINA — retour à l’accueil',
+  languageGroup: 'Langue du site',
+  switchTo: { fr: 'Afficher le site en français', en: 'Afficher le site en anglais' },
+  currentLanguage: { fr: 'Français (langue actuelle)', en: 'Anglais (langue actuelle)' },
+  topbar: {
+    label: 'Coordonnées officielles',
+    whatsapp: 'WhatsApp',
+  },
+  contacts: {
+    address: 'Adresse',
+    phones: 'Téléphones et WhatsApp',
+    whatsappNumber: 'WhatsApp {number}',
+    call: 'Appeler le {number}',
+    group: 'Groupe WhatsApp de la communauté',
+    groupCta: 'Rejoindre le groupe WhatsApp',
+    facebook: 'Page Facebook',
+    facebookCta: 'Suivre YODINA sur Facebook',
+    email: 'E-mail',
+    opensNewTab: '(s’ouvre dans un nouvel onglet)',
+  },
+  footer: {
+    about:
+      'YODINA est une communauté internationale ouverte à toute personne qui souhaite apprendre, entreprendre et construire de nouvelles opportunités.',
+    exploreTitle: 'Explorer',
+    contactTitle: 'Nous joindre',
+    legalTitle: 'Informations légales',
+    privacy: 'Politique de confidentialité',
+    terms: "Conditions d'utilisation",
+    join: 'Inscription gratuite',
+    copyright: '© YODINA. Tous droits réservés.',
+    ariaNav: 'Pied de page',
+  },
+};

@@ -1,9 +1,6 @@
-import { PageShell } from '../components/layout/PageShell';
+import { LegalDocumentPage } from '../components/sections/LegalDocument';
+import { useDict } from '../i18n';
 
 export function TermsPage() {
-  return (
-    <PageShell>
-      <h1>TermsPage</h1>
-    </PageShell>
-  );
+  return <LegalDocumentPage doc={useDict().legal.terms} />;
 }

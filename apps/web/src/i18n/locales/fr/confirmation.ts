@@ -1,1 +1,35 @@
-export const confirmation = {};
+export const confirmation = {
+  loading: 'Chargement…',
+  created: {
+    title: 'FÉLICITATIONS ET BIENVENUE DANS LA FAMILLE YODINA ! 🎉',
+    paragraphs: [
+      'Nous sommes heureux de vous accueillir dans notre communauté.',
+      'Vous venez de franchir une nouvelle étape vers votre développement personnel, professionnel et digital.',
+      'Chez YODINA, nous croyons que chaque personne possède un potentiel qui mérite d’être découvert et développé.',
+      'Ensemble, apprenons, partageons, évoluons et construisons un avenir meilleur.',
+      'Merci pour votre confiance et bienvenue dans l’aventure YODINA !',
+    ],
+    statusTitle: 'Votre inscription est enregistrée',
+    statusText: 'Un e-mail de confirmation vous est envoyé. Pensez à regarder aussi dans vos courriers indésirables (spam).',
+    memberCodeLabel: 'Votre identifiant de membre',
+    memberCodeHint: 'Gardez-le précieusement : il pourra vous être demandé par l’administration.',
+    copy: 'Copier',
+    copied: 'Copié !',
+    copyError: 'Copie impossible : sélectionnez l’identifiant et copiez-le à la main.',
+    programsTitle: 'Accompagnements gratuits choisis',
+  },
+  duplicate: {
+    title: 'Merci pour votre demande',
+    text: 'Si cette adresse n’était pas déjà inscrite, vous allez recevoir un e-mail de confirmation dans quelques minutes. Pensez à regarder aussi dans vos courriers indésirables (spam).',
+    help: 'Si vous ne recevez rien, contactez l’administration : nous vous aiderons.',
+  },
+  nextTitle: 'Et maintenant ?',
+  nextIntro: 'Restez en contact avec la communauté :',
+  actions: {
+    whatsappGroup: 'Rejoindre le groupe WhatsApp',
+    contactAdmin: 'Contacter l’administration',
+    facebook: 'Suivre la page Facebook',
+    home: 'Retour à l’accueil',
+    newTab: '(s’ouvre dans un nouvel onglet)',
+  },
+};

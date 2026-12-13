@@ -1,2 +1,4 @@
 User-agent: *
 Allow: /
+
+# Le fichier final (avec la ligne Sitemap) est généré par scripts/prerender.mjs.
