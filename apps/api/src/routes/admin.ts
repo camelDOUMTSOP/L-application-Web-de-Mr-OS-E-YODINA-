@@ -45,7 +45,7 @@ adminRoutes.get('/members', async (c) => {
 adminRoutes.get('/members/export.csv', requireRole('manager'), async (c) => {
   const { page: _p, pageSize: _s, ...filters } = parseFilters(c.req.query());
   const rows = await exportMembers(c.env.DB, filters, EXPORT_LIMIT);
-  await writeAudit(c.env.DB, c.get('admin'), 'members.export', 'members', null, { rows: rows.length, filters });
+  await writeAudit(c.env.DB, c.get('admin'), 'member.export', 'members', null, { rows: rows.length, filters });
   
   const date = new Date().toISOString().slice(0, 10);
   return new Response(toCsv(rows), {

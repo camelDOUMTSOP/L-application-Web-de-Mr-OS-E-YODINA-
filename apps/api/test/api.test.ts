@@ -278,7 +278,7 @@ describe('API administration', () => {
     expect(csv).toContain("\"'=HYPERLINK(\"\"http://evil\"\")\"");
     expect(csv).toContain('"Beni, Nord-Kivu"');
     expect(csv).not.toContain('twelve_month_goal');
-    const n = await db.prepare("SELECT COUNT(*) AS n FROM audit_logs WHERE action='members.export'").first<{ n: number }>();
+    const n = await db.prepare("SELECT COUNT(*) AS n FROM audit_logs WHERE action='member.export'").first<{ n: number }>();
     expect(n!.n).toBe(1);
   });
 

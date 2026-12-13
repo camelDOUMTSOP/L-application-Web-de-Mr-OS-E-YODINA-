@@ -10,6 +10,7 @@ import {
 export const memberFiltersSchema = z.object({
   q: z.string().trim().max(100).optional(),
   country: z.string().length(2).toUpperCase().optional(),
+  city: z.string().trim().max(100).optional(),
   profession: z.string().max(40).optional(),
   program: z.string().max(60).optional(),
   status: z.enum(MEMBER_STATUSES).optional(),

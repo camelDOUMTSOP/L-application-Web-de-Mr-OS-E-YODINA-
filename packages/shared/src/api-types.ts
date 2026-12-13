@@ -55,6 +55,7 @@ export interface AdminStats {
   byParticipation: Distribution[];
   byAvailability: Distribution[];
   byExperience: Distribution[];
+  byEngagement: Distribution[];
   recent: AdminMemberSummary[];
   unreadMessages: number;
 }
@@ -115,6 +116,7 @@ export interface Paginated<T> {
 export interface MemberFilters {
   q?: string;
   country?: string;
+  city?: string;
   profession?: string;
   program?: string;
   status?: MemberStatus;

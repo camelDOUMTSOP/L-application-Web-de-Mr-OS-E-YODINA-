@@ -164,6 +164,7 @@ export function buildWhere(f: MemberFilters): { sql: string; params: unknown[] }
     w.push(`(${conds.join(' OR ')})`);
   }
   if (f.country) { w.push('m.country = ?'); p.push(f.country); }
+  if (f.city) { w.push("lower(m.city) LIKE ? ESCAPE '\\"); p.push(`%${escapeLike(f.city.toLowerCase())}%`); }
   if (f.profession) { w.push('m.profession = ?'); p.push(f.profession); }
   if (f.status) { w.push('m.status = ?'); p.push(f.status); }
   if (f.representation) { w.push('m.representation_status = ?'); p.push(f.representation); }
@@ -339,7 +340,7 @@ export async function computeStats(db: D1Database, unreadMessages: number): Prom
   const choice = (cat: string) =>
     many(`SELECT c.value AS key, COUNT(*) AS count FROM member_choices c JOIN members m ON m.id = c.member_id WHERE ${live} AND c.category = '${cat}' GROUP BY c.value ORDER BY count DESC, key`);
 
-  const [total, last7, last30, pending, repInterested, byCountry, byProfession, byProgram, byParticipation, byAvailability, byExperience, recentList] =
+  const [total, last7, last30, pending, repInterested, byCountry, byProfession, byProgram, byParticipation, byAvailability, byExperience, byEngagement, recentList] =
     await Promise.all([
       one(`SELECT COUNT(*) AS n FROM members m WHERE ${live}`),
       one(`SELECT COUNT(*) AS n FROM members m WHERE ${live} AND m.created_at >= ?1`, d7),
@@ -352,6 +353,7 @@ export async function computeStats(db: D1Database, unreadMessages: number): Prom
       choice('participation'),
       column('weekly_availability'),
       column('experience_level'),
+      column('engagement_level'),
       listMembers(db, {}, 1, 8),
     ]);
 
@@ -367,6 +369,7 @@ export async function computeStats(db: D1Database, unreadMessages: number): Prom
     byParticipation,
     byAvailability,
     byExperience,
+    byEngagement,
     recent: recentList.items,
     unreadMessages,
   };

@@ -5,7 +5,7 @@ import { newId, nowIso } from '../lib/ids';
 export type AuditAction =
   | 'member.view'
   | 'member.update'
-  | 'members.export'
+  | 'member.export'
   | 'message.update'
   | 'testimonial.create'
   | 'testimonial.update';
