@@ -2,6 +2,7 @@ import { ArrowRight, Briefcase, Compass, Cpu, GraduationCap, Globe, Laptop, Ligh
 import { PageShell } from '../components/layout/PageShell';
 import { CtaBand } from '../components/sections/CtaBand';
 import { HeroArt } from '../components/sections/HeroArt';
+import { CommunityMembers } from '../components/sections/CommunityMembers';
 import { Testimonials } from '../components/sections/Testimonials';
 import { ButtonLink } from '../components/ui/Button';
 import { Container } from '../components/ui/Container';
@@ -146,6 +147,7 @@ export function HomePage() {
         </ul>
       </Section>
 
+      <CommunityMembers />
       <Testimonials />
 
       <CtaBand id="final-title" title={h.final.title} text={h.final.text} note={h.final.note}>

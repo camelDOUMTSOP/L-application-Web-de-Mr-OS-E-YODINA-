@@ -79,6 +79,12 @@ export const home = {
       },
     ],
   },
+  members: {
+    eyebrow: 'Communauté',
+    title: 'Des membres de YODINA',
+    lead: 'Des membres de la communauté, dans plusieurs villes de la République démocratique du Congo.',
+    listLabel: 'Membres de la communauté',
+  },
   testimonials: {
     eyebrow: 'Témoignages',
     title: 'Ils évoluent avec YODINA',
