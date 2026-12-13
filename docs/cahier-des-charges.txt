@@ -1,0 +1,1627 @@
+CRÉATION DU SITE WEB OFFICIEL DE LA COMMUNAUTÉ YODINA
+
+Nom officiel : YODINA
+
+Nature du projet : Création d'une plateforme communautaire internationale, éducative, entrepreneuriale et numérique.
+
+Version : Cahier des charges fonctionnel et technique.
+
+Langues : Français et anglais.
+
+Zone d'activité : Internationale, avec un ancrage en République démocratique du Congo.
+
+Slogan officiel proposé :
+
+« YODINA – Ensemble, apprenons, évoluons et construisons un avenir meilleur. »
+
+1. PRÉSENTATION GÉNÉRALE DU PROJET
+
+1.1. Contexte
+
+YODINA est une communauté qui a pour ambition de rassembler des personnes de différents pays, de différentes professions et de différents horizons autour d'une vision commune : apprendre, progresser, entreprendre et réussir ensemble.
+
+La communauté souhaite offrir un environnement accueillant dans lequel chaque personne peut découvrir son potentiel, développer ses compétences, accéder à de nouvelles opportunités et construire des relations utiles pour son avenir.
+
+Pour concrétiser cette ambition, nous souhaitons développer un site web officiel moderne, professionnel, sécurisé et accessible à tous.
+
+Ce site sera la principale porte d'entrée de YODINA sur Internet.
+
+Il devra permettre aux visiteurs de découvrir notre vision, de comprendre nos activités, de s'inscrire, de choisir leurs domaines d'accompagnement, de participer à nos activités et, à terme, d'accéder à des services payants grâce à un système de paiement sécurisé.
+
+1.2. Vision de YODINA
+
+Devenir une communauté internationale de référence qui accompagne les personnes dans leur développement personnel, professionnel, entrepreneurial et numérique.
+
+Nous voulons construire un réseau de personnes ambitieuses, solidaires et responsables, capables de créer des opportunités et de contribuer positivement au développement de leurs communautés.
+
+1.3. Mission
+
+Notre mission est de donner à chaque membre la possibilité d'apprendre, de développer ses capacités, de découvrir de nouvelles opportunités et de progresser grâce à la formation, au partage d'expériences, à l'entraide et à l'accompagnement.
+
+1.4. Nos valeurs
+
+-   Solidarité : nous avançons ensemble et nous nous aidons mutuellement.
+
+-   Apprentissage : nous encourageons la connaissance et la formation continue.
+
+-   Discipline : nous valorisons le sérieux, la responsabilité et la persévérance.
+
+-   Innovation : nous encourageons les idées nouvelles et les solutions numériques.
+
+-   Intégrité : nous privilégions l'honnêteté, la transparence et le respect.
+
+-   Leadership : nous encourageons chaque membre à devenir une personne responsable et influente positivement.
+
+-   Collaboration : nous croyons que les grandes réalisations naissent du travail collectif.
+
+2. OBJECTIFS STRATÉGIQUES DE LA COMMUNAUTÉ
+
+YODINA reposera sur six grands domaines d'intervention.
+
+OBJECTIF 1 : DÉVELOPPEMENT PERSONNEL ET CONFIANCE EN SOI
+
+Nous voulons aider chaque membre à mieux se connaître, à découvrir ses capacités et à développer une mentalité positive.
+
+Nos actions porteront notamment sur :
+
+-   Le développement de la confiance en soi.
+
+-   La gestion du temps et des priorités.
+
+-   La discipline et la motivation.
+
+-   La prise de parole en public.
+
+-   Le leadership et la responsabilité.
+
+-   La fixation et la réalisation des objectifs.
+
+-   La gestion des difficultés et des échecs.
+
+Notre ambition : aider chaque personne à devenir une meilleure version d'elle-même.
+
+OBJECTIF 2 : ENTREPRENEURIAT, BUSINESS ET AUTONOMIE FINANCIÈRE
+
+Nous voulons encourager les membres à découvrir l'entrepreneuriat et à développer des activités génératrices de revenus.
+
+Les accompagnements pourront porter sur :
+
+-   La découverte de l'entrepreneuriat.
+
+-   La recherche d'idées de business.
+
+-   La création et la gestion d'une petite entreprise.
+
+-   Le marketing et la vente.
+
+-   La recherche de clients.
+
+-   La gestion financière d'une activité.
+
+-   Le développement des projets existants.
+
+-   La découverte des opportunités commerciales.
+
+Notre ambition : aider les membres à transformer leurs idées en projets concrets et durables.
+
+OBJECTIF 3 : TRANSFORMATION DIGITALE ET COMPÉTENCES NUMÉRIQUES
+
+Nous voulons rendre les outils numériques accessibles à tous, même aux personnes qui commencent avec peu de connaissances informatiques.
+
+Les formations pourront concerner :
+
+-   L'utilisation professionnelle d'Internet.
+
+-   L'informatique et les outils bureautiques.
+
+-   L'intelligence artificielle.
+
+-   Le marketing digital.
+
+-   La création de contenu.
+
+-   Les réseaux sociaux professionnels.
+
+-   Le commerce électronique.
+
+-   La création de sites web.
+
+-   Les opportunités de travail en ligne.
+
+-   La sécurité numérique.
+
+Notre ambition : préparer nos membres aux opportunités du monde numérique.
+
+OBJECTIF 4 : ENTRAIDE, SOLIDARITÉ ET OPPORTUNITÉS
+
+Nous voulons construire un réseau dans lequel les membres peuvent partager leurs connaissances, leurs expériences et leurs opportunités.
+
+Nos actions comprendront :
+
+-   Le partage d'informations utiles.
+
+-   L'entraide entre membres.
+
+-   La mise en relation professionnelle.
+
+-   Le partage d'opportunités de formation et d'emploi.
+
+-   Les initiatives communautaires.
+
+-   Les projets de collaboration.
+
+-   L'accompagnement des nouveaux membres.
+
+Notre ambition : faire de YODINA une famille où chacun peut apprendre des autres et apporter quelque chose de positif.
+
+OBJECTIF 5 : LEADERSHIP, RÉSEAUTAGE ET REPRÉSENTATION
+
+Nous souhaitons identifier et encourager les personnes capables de représenter, d'organiser et de développer la communauté dans leurs villes et leurs pays.
+
+Les activités porteront sur :
+
+-   Le développement des compétences de leadership.
+
+-   La communication et la prise de parole.
+
+-   La gestion des équipes.
+
+-   L'organisation des activités communautaires.
+
+-   Le réseautage professionnel.
+
+-   La collaboration entre différents pays.
+
+-   La formation de responsables locaux.
+
+Notre ambition : construire un réseau international de représentants responsables et engagés.
+
+OBJECTIF 6 : FORMATION CONTINUE ET ÉVOLUTION PROFESSIONNELLE
+
+Nous voulons favoriser l'apprentissage permanent et donner aux membres les moyens de développer de nouvelles compétences.
+
+Nous envisageons :
+
+-   Des formations pratiques.
+
+-   Des ateliers en ligne.
+
+-   Des conférences et rencontres.
+
+-   Des séances de partage d'expériences.
+
+-   Des programmes d'accompagnement.
+
+-   Des ressources éducatives.
+
+-   Des rencontres avec des professionnels.
+
+Notre ambition : permettre à chacun de continuer à apprendre et à progresser, quel que soit son niveau de départ.
+
+3. IDENTITÉ VISUELLE ET CHARTE GRAPHIQUE
+
+Le développeur devra concevoir une identité visuelle distinctive, professionnelle et cohérente.
+
+Le site doit inspirer immédiatement la confiance, la modernité, la croissance et l'ambition.
+
+3.1. Palette officielle des couleurs
+
+Nous souhaitons utiliser les couleurs suivantes :
+
+  --------------------------------------------------------------------------------------------------------
+  Couleur                 Code HEX                Utilisation
+  ----------------------- ----------------------- --------------------------------------------------------
+  Bleu ciel               #38BDF8                 Accents, illustrations, éléments dynamiques
+
+  Bleu foncé              #12345A                 Couleur principale, navigation, titres
+
+  Blanc                   #FFFFFF                 Fond principal et espaces de lecture
+
+  Rouge foncé             #8B1E2D                 Accents, éléments importants et identité
+
+  Gris clair              #F1F5F9                 Fond des sections secondaires et formulaires
+
+  Jaune doré              #F4C542                 Mise en valeur des opportunités et boutons secondaires
+
+  Vert                    #16A36A                 Réussite, confirmation et progression
+  --------------------------------------------------------------------------------------------------------
+
+Répartition recommandée :
+
+-   45 % blanc.
+
+-   20 % bleu foncé.
+
+-   15 % bleu ciel.
+
+-   10 % gris clair.
+
+-   5 % rouge foncé.
+
+-   3 % jaune doré.
+
+-   2 % vert.
+
+Le développeur devra respecter un bon contraste entre les textes et les arrière-plans.
+
+Le rouge et le jaune doivent être utilisés avec modération pour éviter un aspect trop chargé.
+
+3.2. Design de la page d'accueil
+
+Le fond principal du site sera blanc (#FFFFFF).
+
+Les sections secondaires utiliseront un gris très clair (#F1F5F9).
+
+La première section d'accueil pourra présenter un fond bleu foncé (#12345A), accompagné d'éléments bleu ciel, de textes blancs et de touches jaune doré.
+
+Les boutons principaux seront bleu ciel ou bleu foncé selon leur emplacement.
+
+Les boutons de confirmation utiliseront le vert.
+
+Les éléments importants de communication pourront utiliser le rouge foncé.
+
+Le résultat doit être élégant, lumineux, moderne et agréable à consulter sur téléphone.
+
+3.3. Conception du logo officiel
+
+Le logo doit être original, simple, reconnaissable et facilement utilisable sur tous les supports.
+
+Composition souhaitée :
+
+-   Le nom YODINA écrit en lettres majuscules.
+
+-   Une typographie moderne, élégante et forte.
+
+-   Un symbole graphique représentant l'unité, la croissance, la connaissance et l'évolution.
+
+-   Une représentation possible de plusieurs personnes réunies autour d'un cercle ou d'une forme ascendante.
+
+-   Une petite touche de bleu ciel et de rouge foncé pour renforcer l'identité.
+
+Sous le nom YODINA, faire apparaître la mention française :
+
+« COMMUNAUTÉ INTERNATIONALE DE DÉVELOPPEMENT ET D'OPPORTUNITÉS »
+
+Cette mention devra être lisible dans la version principale du logo.
+
+Prévoir également :
+
+-   Une version horizontale.
+
+-   Une version verticale.
+
+-   Une version simplifiée pour les téléphones.
+
+-   Une icône pour le favicon.
+
+-   Une version adaptée aux fonds sombres et clairs.
+
+Le logo devra être fourni en SVG, PNG et formats adaptés à l'impression.
+
+4. STRUCTURE DE LA PAGE D'ACCUEIL
+
+La page d'accueil doit convaincre le visiteur de découvrir YODINA et de rejoindre la communauté.
+
+4.1. Barre de navigation
+
+Elle comprendra :
+
+-   Logo YODINA.
+
+-   Accueil.
+
+-   À propos.
+
+-   Nos objectifs.
+
+-   Nos accompagnements.
+
+-   Témoignages.
+
+-   Contact.
+
+-   Bouton de changement de langue : FR / EN.
+
+-   Bouton principal : REJOINDRE YODINA.
+
+Sur téléphone, utiliser un menu simple et facile à ouvrir.
+
+4.2. Grande section d'accueil
+
+Afficher un message fort :
+
+BIENVENUE CHEZ YODINA !
+
+« Votre avenir peut commencer par une simple décision : celle d'apprendre, d'évoluer et de rejoindre des personnes qui partagent votre ambition. »
+
+« YODINA est une communauté ouverte aux personnes qui souhaitent développer leurs compétences, découvrir l'entrepreneuriat, apprendre le numérique et construire de nouvelles opportunités. »
+
+Bouton principal : REJOINDRE YODINA
+
+Bouton secondaire : DÉCOUVRIR NOTRE COMMUNAUTÉ
+
+Ajouter une illustration moderne représentant des jeunes et des adultes qui apprennent, travaillent ensemble et construisent des projets.
+
+4.3. Présentation des avantages
+
+Titre :
+
+POURQUOI REJOINDRE YODINA ?
+
+Présenter six avantages sous forme de cartes :
+
+1.  Développer ses compétences.
+
+2.  Apprendre à entreprendre.
+
+3.  Découvrir les opportunités digitales.
+
+4.  Rencontrer des personnes ambitieuses.
+
+5.  Bénéficier de formations et d'un accompagnement.
+
+6.  Participer à un réseau international.
+
+4.4. Présentation des trois grands accompagnements
+
+Trois cartes visuelles devront être affichées.
+
+DÉVELOPPEMENT PERSONNEL
+
+Confiance en soi, discipline, motivation, leadership et évolution personnelle.
+
+BUSINESS ET ENTREPRENEURIAT
+
+Création d'activités, développement de projets, marketing et opportunités commerciales.
+
+DIGITAL ET TECHNOLOGIE
+
+Informatique, intelligence artificielle, marketing digital et compétences numériques.
+
+Chaque carte comportera une illustration, une description et un bouton « En savoir plus ».
+
+4.5. Témoignages et preuves de confiance
+
+Créer une section :
+
+ILS ÉVOLUENT AVEC YODINA
+
+Cette section permettra de présenter les expériences des membres.
+
+Prévoir :
+
+-   Photo du membre avec son autorisation.
+
+-   Prénom ou identité publique choisie.
+
+-   Pays ou ville.
+
+-   Témoignage personnel.
+
+-   Compétence acquise ou expérience vécue.
+
+IMPORTANT : ne jamais publier de faux témoignages. Au lancement, utiliser des emplacements réservés ou les témoignages réels des premiers membres, avec leur consentement.
+
+Ajouter une section présentant les activités réellement organisées, les formations réalisées et les résultats vérifiables.
+
+4.6. Appel final à l'action
+
+Titre :
+
+ET SI VOTRE PROCHAINE OPPORTUNITÉ COMMENÇAIT ICI ?
+
+« Vous n'avez pas besoin de tout savoir pour commencer. Vous avez simplement besoin d'une volonté d'apprendre et d'avancer. YODINA vous ouvre ses portes. »
+
+Bouton : JE REJOINS YODINA AUJOURD'HUI
+
+5. FORMULAIRE D'INSCRIPTION INTERNATIONAL
+
+Le formulaire doit être organisé en plusieurs étapes pour faciliter son utilisation.
+
+Une barre de progression indiquera à l'utilisateur son avancement.
+
+Les informations devront être conservées lorsqu'il passe d'une étape à une autre ou change de langue.
+
+ÉTAPE 1 : INFORMATIONS PERSONNELLES
+
+7.  Nom et prénom.
+
+8.  Adresse e-mail.
+
+9.  Pays de résidence.
+
+10. Ville.
+
+11. Numéro WhatsApp.
+
+Le sélecteur téléphonique devra inclure les pays du monde entier, avec :
+
+-   Drapeau.
+
+-   Nom du pays.
+
+-   Indicatif téléphonique.
+
+-   Recherche par nom ou indicatif.
+
+-   Validation du numéro selon les règles internationales.
+
+ÉTAPE 2 : INFORMATIONS PROFESSIONNELLES
+
+Question : Quelle est votre situation actuelle ?
+
+Choix :
+
+-   Étudiant(e).
+
+-   Entrepreneur(e).
+
+-   Commerçant(e).
+
+-   Employé(e) du secteur privé.
+
+-   Fonctionnaire.
+
+-   Freelance / Travailleur indépendant.
+
+-   Enseignant(e).
+
+-   Sans emploi / À la recherche d'un emploi.
+
+-   Autre.
+
+Si « Autre » est sélectionné, afficher un champ de précision.
+
+ÉTAPE 3 : CENTRES D'INTÉRÊT
+
+Question : Quelles activités aimez-vous pratiquer pendant votre temps libre ?
+
+Plusieurs réponses possibles :
+
+-   Lecture.
+
+-   Sport et fitness.
+
+-   Entrepreneuriat.
+
+-   Formation et apprentissage.
+
+-   Technologie et informatique.
+
+-   Création de contenu.
+
+-   Voyages et découvertes.
+
+-   Musique et divertissement.
+
+-   Bénévolat et activités sociales.
+
+-   Développement personnel.
+
+-   Autre.
+
+ÉTAPE 4 : MOTIVATION ET AMBITIONS
+
+Cette étape doit permettre de comprendre les véritables attentes du futur membre.
+
+Question 1 : Qu'est-ce qui vous donne envie de rejoindre YODINA ?
+
+Plusieurs réponses possibles :
+
+-   Je souhaite améliorer ma confiance en moi et développer mon potentiel.
+
+-   Je veux apprendre à créer et développer une activité rentable.
+
+-   Je souhaite acquérir des compétences numériques et découvrir les métiers du digital.
+
+-   Je veux rencontrer des personnes ambitieuses qui partagent mes objectifs.
+
+-   Je recherche des formations et un accompagnement pour progresser.
+
+-   Je souhaite découvrir des opportunités professionnelles et entrepreneuriales.
+
+-   Je veux apprendre à mieux gérer mon temps, mes projets et mes finances.
+
+-   Je souhaite partager mes connaissances et aider les autres.
+
+-   Je veux développer mon leadership et devenir une personne influente positivement.
+
+-   Autre.
+
+Question 2 : Quel changement aimeriez-vous voir dans votre vie grâce à YODINA ?
+
+Une seule réponse principale :
+
+-   Développer ma confiance en moi et améliorer ma vie personnelle.
+
+-   Acquérir des compétences pour trouver de meilleures opportunités professionnelles.
+
+-   Créer mon propre business et devenir entrepreneur(e).
+
+-   Développer mon activité actuelle.
+
+-   Apprendre les compétences digitales et travailler grâce au numérique.
+
+-   Améliorer ma situation financière grâce à des compétences et des projets sérieux.
+
+-   Construire un réseau professionnel et rencontrer de nouvelles personnes.
+
+-   Développer mes capacités de leadership.
+
+-   Devenir une personne capable d'aider et d'inspirer les autres.
+
+-   Construire un avenir meilleur pour moi et ma famille.
+
+Question 3 : Quel est votre niveau actuel dans votre domaine préféré ?
+
+-   Débutant(e) : je souhaite apprendre depuis le début.
+
+-   Intermédiaire : je possède quelques connaissances.
+
+-   Avancé(e) : je souhaite approfondir mes compétences.
+
+-   Expert(e) : je souhaite partager mes connaissances et accompagner les autres.
+
+Question 4 : Combien de temps pouvez-vous consacrer à votre évolution chaque semaine ?
+
+-   Moins de 2 heures.
+
+-   Entre 2 et 5 heures.
+
+-   Entre 5 et 10 heures.
+
+-   Plus de 10 heures.
+
+-   Selon mes disponibilités.
+
+Question 5 : Quel est votre objectif principal pour les 12 prochains mois ?
+
+Champ de réponse libre, avec une consigne simple :
+
+« Expliquez en quelques phrases ce que vous souhaitez accomplir au cours des 12 prochains mois. »
+
+ÉTAPE 5 : CHOIX DE L'ACCOMPAGNEMENT GRATUIT
+
+Titre :
+
+QUEL ACCOMPAGNEMENT SOUHAITEZ-VOUS RECEVOIR GRATUITEMENT AU SEIN DE YODINA ?
+
+Permettre de choisir une ou plusieurs options.
+
+OPTION A : DÉVELOPPEMENT PERSONNEL
+
+Mention : GRATUIT
+
+Accompagnement pour renforcer votre confiance en vous, développer votre discipline, améliorer votre communication et apprendre à devenir un bon leader.
+
+OPTION B : BUSINESS ET ENTREPRENEURIAT
+
+Mention : GRATUIT
+
+Accompagnement pour découvrir les bases du business, développer des idées, apprendre à entreprendre et mieux comprendre les opportunités économiques.
+
+OPTION C : DIGITAL ET TECHNOLOGIE
+
+Mention : GRATUIT
+
+Accompagnement pour découvrir les outils numériques, l'intelligence artificielle, le marketing digital et les possibilités offertes par Internet.
+
+Prévoir une illustration et un bouton de sélection pour chaque option.
+
+Aucune option ne doit être présélectionnée automatiquement.
+
+ÉTAPE 6 : ENGAGEMENT ET REPRÉSENTATION COMMUNAUTAIRE
+
+Question 1 : Comment souhaitez-vous participer à la vie de YODINA ?
+
+-   Comme membre apprenant.
+
+-   Comme membre actif qui participe aux activités.
+
+-   Comme personne qui partage ses connaissances.
+
+-   Comme bénévole.
+
+-   Comme responsable ou organisateur d'activités.
+
+-   Comme représentant local de la communauté.
+
+Question 2 : Dans quelle mesure êtes-vous prêt(e) à participer aux activités de YODINA ?
+
+-   Je souhaite découvrir la communauté avant de m'engager.
+
+-   Je suis prêt(e) à participer régulièrement.
+
+-   Je souhaite contribuer activement aux projets.
+
+-   Je souhaite aider à développer la communauté.
+
+QUESTION FINALE OBLIGATOIRE :
+
+« SOUHAITEZ-VOUS REPRÉSENTER NOTRE COMMUNAUTÉ YODINA DANS VOTRE PAYS OU DANS VOTRE VILLE ? »
+
+Réponses :
+
+-   Oui, je souhaite représenter YODINA dans mon pays.
+
+-   Oui, je souhaite représenter YODINA dans ma ville.
+
+-   Oui, je souhaite devenir un responsable local.
+
+-   Peut-être, j'aimerais d'abord en savoir davantage.
+
+-   Non, je souhaite simplement être membre.
+
+Si une personne choisit une option positive, afficher les champs complémentaires :
+
+-   Pays que vous souhaitez représenter.
+
+-   Ville ou région.
+
+-   Pourquoi souhaitez-vous représenter YODINA ?
+
+-   Avez-vous déjà une expérience dans l'organisation ou la gestion d'une communauté ?
+
+-   Comment pensez-vous contribuer au développement de YODINA ?
+
+IMPORTANT : cette réponse ne constitue pas automatiquement une nomination comme représentant. La désignation devra être validée par l'administration de YODINA.
+
+ÉTAPE 7 : RÉCAPITULATIF ET CONFIRMATION
+
+Avant l'envoi, afficher un résumé de toutes les réponses.
+
+Le membre devra pouvoir modifier ses informations avant la validation définitive.
+
+Prévoir les cases suivantes :
+
+-   J'accepte les conditions d'utilisation de YODINA.
+
+-   J'ai lu et j'accepte la politique de confidentialité.
+
+-   J'autorise YODINA à utiliser mes informations pour gérer mon adhésion et communiquer avec moi.
+
+Le consentement à recevoir des communications promotionnelles devra être facultatif et séparé.
+
+Bouton final :
+
+CONFIRMER MON INSCRIPTION
+
+Après validation, le système devra :
+
+-   Vérifier tous les champs obligatoires.
+
+-   Vérifier le format de l'adresse e-mail.
+
+-   Vérifier le numéro téléphonique.
+
+-   Détecter les inscriptions en double.
+
+-   Enregistrer les données dans la base sécurisée.
+
+-   Générer un identifiant unique de membre.
+
+-   Afficher la confirmation uniquement après un enregistrement réussi.
+
+6. PAGE DE FÉLICITATIONS ET BIENVENUE
+
+Après une inscription enregistrée avec succès, afficher une page spéciale.
+
+FÉLICITATIONS ET BIENVENUE DANS LA FAMILLE YODINA ! 🎉
+
+« Nous sommes heureux de vous accueillir dans notre communauté.
+
+Vous venez de franchir une nouvelle étape vers votre développement personnel, professionnel et digital.
+
+Chez YODINA, nous croyons que chaque personne possède un potentiel qui mérite d'être découvert et développé.
+
+Ensemble, apprenons, partageons, évoluons et construisons un avenir meilleur.
+
+Merci pour votre confiance et bienvenue dans l'aventure YODINA ! »
+
+Afficher :
+
+-   L'identifiant du membre.
+
+-   La confirmation de son inscription.
+
+-   Les accompagnements choisis.
+
+-   Un bouton pour rejoindre le groupe WhatsApp.
+
+-   Un bouton pour contacter l'administration.
+
+-   Un bouton pour suivre la page Facebook.
+
+Liens officiels :
+
+Groupe WhatsApp :
+
+https://chat.whatsapp.com/DmbP8PMa2UL7mDF998g5To?s=cl&p=a&iam=2
+
+Contact WhatsApp :
+
+https://wa.me/243970212187
+
+Deuxième numéro :
+
+https://wa.me/242826910062
+
+Page Facebook :
+
+https://www.facebook.com/profile.php?id=61596538677653
+
+7. DEUXIÈME PHASE : PLATEFORME DE PAIEMENT INTERNATIONAL SÉCURISÉE
+
+Cette deuxième phase représente un élément stratégique du développement futur de YODINA.
+
+Nous souhaitons intégrer un système de paiement professionnel qui permettra aux membres de différents pays de payer facilement les services, formations, programmes ou événements payants proposés par la communauté.
+
+Important : l'inscription et les accompagnements annoncés comme gratuits doivent rester clairement séparés des services payants. Aucun paiement ne doit être imposé pour accéder à un service présenté comme gratuit.
+
+7.1. Objectif
+
+Créer une plateforme de paiement capable de recevoir des paiements depuis différents pays, en utilisant les moyens de paiement disponibles dans chaque région.
+
+7.2. Moyens de paiement souhaités
+
+Le système devra étudier et intégrer, selon la disponibilité du prestataire :
+
+Paiements mobiles en Afrique :
+
+-   M-Pesa.
+
+-   Airtel Money.
+
+-   Orange Money.
+
+-   MTN MoMo.
+
+-   Autres solutions Mobile Money compatibles.
+
+Paiements internationaux :
+
+-   Visa.
+
+-   Mastercard.
+
+-   Cartes bancaires internationales.
+
+-   Solutions de paiement en ligne disponibles dans le pays du membre.
+
+Devises souhaitées :
+
+-   Dollar américain (USD).
+
+-   Euro (EUR).
+
+-   Franc congolais (CDF).
+
+-   Franc CFA d'Afrique centrale (XAF).
+
+-   Franc CFA d'Afrique de l'Ouest (XOF).
+
+-   Autres devises prises en charge par le prestataire.
+
+Le site devra détecter ou proposer le pays du membre et afficher les moyens de paiement réellement disponibles.
+
+7.3. Paiements en République démocratique du Congo
+
+Une attention particulière devra être accordée à la compatibilité avec les réseaux Mobile Money utilisés en RDC.
+
+Le développeur devra étudier les passerelles de paiement adaptées au marché congolais, notamment les solutions permettant d'intégrer plusieurs opérateurs Mobile Money et les cartes bancaires.
+
+Le choix final devra être effectué après vérification :
+
+-   Des pays acceptés.
+
+-   Des devises prises en charge.
+
+-   Des opérateurs compatibles.
+
+-   Des frais de transaction.
+
+-   Des délais de versement.
+
+-   Des conditions de retrait.
+
+-   Des exigences de vérification de l'entreprise.
+
+Ne pas présenter un opérateur comme compatible avant d'avoir vérifié la possibilité réelle de recevoir les paiements sur le compte de YODINA.
+
+7.4. Fonctionnement du paiement
+
+Le parcours sera le suivant :
+
+12. Le membre choisit un service payant.
+
+13. Le système affiche le prix et la devise.
+
+14. Le membre sélectionne son pays.
+
+15. Les moyens de paiement disponibles s'affichent.
+
+16. Le membre choisit son moyen de paiement.
+
+17. Il confirme la transaction auprès du prestataire.
+
+18. Le prestataire transmet le résultat de la transaction au serveur de YODINA.
+
+19. Le système vérifie la transaction.
+
+20. Le paiement est enregistré.
+
+21. Une confirmation et un reçu sont générés.
+
+Le statut du paiement devra être clairement indiqué :
+
+-   En attente.
+
+-   Réussi.
+
+-   Échoué.
+
+-   Annulé.
+
+-   Remboursé.
+
+Ne jamais considérer un paiement comme réussi uniquement parce que le navigateur affiche une page de confirmation. La vérification doit être effectuée côté serveur à partir d'une notification sécurisée du prestataire.
+
+7.5. Gestion financière
+
+Prévoir un tableau de bord permettant à l'administrateur autorisé de consulter :
+
+-   Les paiements reçus.
+
+-   Les paiements en attente.
+
+-   Les paiements échoués.
+
+-   Les remboursements.
+
+-   Les montants collectés.
+
+-   Les devises utilisées.
+
+-   Les références des transactions.
+
+-   Les rapports financiers.
+
+Les montants, les frais de transaction et les conversions monétaires devront être enregistrés de manière transparente.
+
+8. ESPACE MEMBRE
+
+Prévoir un espace personnel accessible après authentification.
+
+Chaque membre pourra :
+
+-   Consulter son profil.
+
+-   Modifier certaines informations personnelles.
+
+-   Voir ses accompagnements sélectionnés.
+
+-   Consulter les formations disponibles.
+
+-   Voir les événements communautaires.
+
+-   Consulter son historique de participation.
+
+-   Consulter ses paiements et reçus, si applicable.
+
+-   Recevoir des informations importantes.
+
+-   Contacter l'administration.
+
+Les membres ne devront jamais avoir accès aux données personnelles des autres membres sans autorisation.
+
+9. ESPACE ADMINISTRATEUR
+
+Créer un tableau de bord professionnel, protégé par une authentification sécurisée.
+
+L'accès sera réservé aux personnes autorisées par la direction de YODINA.
+
+9.1. Gestion des membres
+
+-   Voir tous les membres.
+
+-   Rechercher un membre.
+
+-   Filtrer par pays et par ville.
+
+-   Filtrer par profession.
+
+-   Filtrer par domaine d'accompagnement.
+
+-   Filtrer par date d'inscription.
+
+-   Consulter les motivations.
+
+-   Consulter les demandes de représentation.
+
+-   Modifier les statuts des membres.
+
+-   Exporter les données en CSV ou Excel.
+
+9.2. Statistiques
+
+Afficher :
+
+-   Nombre total de membres.
+
+-   Nouvelles inscriptions.
+
+-   Répartition par pays.
+
+-   Répartition par profession.
+
+-   Accompagnements les plus demandés.
+
+-   Nombre de personnes intéressées par la représentation locale.
+
+-   Statistiques d'engagement.
+
+9.3. Gestion des paiements
+
+Dans la deuxième phase :
+
+-   Consulter les transactions.
+
+-   Vérifier les paiements.
+
+-   Consulter les recettes.
+
+-   Exporter les rapports.
+
+-   Gérer les remboursements selon les droits autorisés.
+
+9.4. Gestion des contenus
+
+L'administrateur devra pouvoir mettre à jour :
+
+-   Les actualités.
+
+-   Les formations.
+
+-   Les événements.
+
+-   Les témoignages.
+
+-   Les annonces.
+
+-   Les informations de contact.
+
+-   Les contenus français et anglais.
+
+10. SYSTÈME MULTILINGUE
+
+Le site devra fonctionner en deux langues.
+
+Français : langue par défaut.
+
+English : deuxième langue.
+
+Le bouton de changement de langue devra être visible dans la navigation.
+
+Tous les éléments doivent être traduits :
+
+-   Menus.
+
+-   Textes.
+
+-   Boutons.
+
+-   Formulaires.
+
+-   Questions.
+
+-   Messages d'erreur.
+
+-   Conditions d'utilisation.
+
+-   Politique de confidentialité.
+
+-   Pages de confirmation.
+
+-   Espace membre.
+
+-   Tableau de bord administrateur.
+
+-   Pages de paiement.
+
+Le changement de langue ne devra jamais effacer les réponses déjà saisies.
+
+La structure devra permettre d'ajouter d'autres langues dans le futur.
+
+11. ARCHITECTURE TECHNIQUE ET DÉVELOPPEMENT
+
+Nous demandons une architecture moderne, évolutive et maintenable.
+
+11.1. Technologies proposées
+
+Frontend :
+
+-   Next.js avec React.
+
+-   TypeScript.
+
+-   Tailwind CSS.
+
+-   Composants réutilisables.
+
+-   Design responsive.
+
+Backend :
+
+-   API sécurisée avec Next.js ou backend dédié.
+
+-   Validation des données côté serveur.
+
+-   Gestion des inscriptions et des paiements.
+
+Base de données :
+
+-   PostgreSQL avec Supabase.
+
+Authentification :
+
+-   Supabase Auth ou solution équivalente.
+
+-   Gestion des rôles et permissions.
+
+-   Protection des comptes administrateurs.
+
+Hébergement :
+
+-   Vercel ou infrastructure équivalente pour le site.
+
+-   Hébergement sécurisé de la base de données.
+
+11.2. Structure de la base de données
+
+Créer notamment les tables suivantes :
+
+members
+
+-   id.
+
+-   full_name.
+
+-   email.
+
+-   country.
+
+-   city.
+
+-   whatsapp_number.
+
+-   profession.
+
+-   profession_other.
+
+-   interests.
+
+-   motivations.
+
+-   main_objective.
+
+-   objective_details.
+
+-   experience_level.
+
+-   weekly_availability.
+
+-   twelve_month_goal.
+
+-   selected_programs.
+
+-   participation_type.
+
+-   representation_interest.
+
+-   representation_country.
+
+-   representation_city.
+
+-   representation_experience.
+
+-   representation_contribution.
+
+-   terms_accepted.
+
+-   privacy_accepted.
+
+-   marketing_consent.
+
+-   created_at.
+
+-   updated_at.
+
+profiles
+
+-   id.
+
+-   member_id.
+
+-   account_role.
+
+-   account_status.
+
+payments
+
+-   id.
+
+-   member_id.
+
+-   service_id.
+
+-   amount.
+
+-   currency.
+
+-   payment_method.
+
+-   transaction_reference.
+
+-   payment_status.
+
+-   created_at.
+
+services
+
+-   id.
+
+-   name.
+
+-   description.
+
+-   price.
+
+-   currency.
+
+-   status.
+
+testimonials
+
+-   id.
+
+-   member_id.
+
+-   content.
+
+-   publication_consent.
+
+-   status.
+
+-   created_at.
+
+audit_logs
+
+-   id.
+
+-   administrator_id.
+
+-   action.
+
+-   affected_record.
+
+-   created_at.
+
+Le développeur pourra compléter cette architecture selon les besoins fonctionnels.
+
+12. SÉCURITÉ ET PROTECTION DES DONNÉES
+
+La protection des membres est une priorité absolue.
+
+Le site devra respecter les bonnes pratiques internationales de sécurité et de confidentialité, notamment les principes du RGPD lorsque celui-ci est applicable.
+
+Exigences :
+
+-   Connexion HTTPS obligatoire.
+
+-   Protection des formulaires contre les robots.
+
+-   Limitation des tentatives abusives.
+
+-   Validation des données côté serveur.
+
+-   Protection contre les injections SQL.
+
+-   Protection contre les attaques XSS et CSRF.
+
+-   Authentification sécurisée.
+
+-   Gestion des rôles et autorisations.
+
+-   Politiques RLS sur les données Supabase.
+
+-   Sauvegardes régulières.
+
+-   Journalisation des opérations sensibles.
+
+-   Gestion sécurisée des sessions.
+
+-   Politique de conservation et de suppression des données.
+
+-   Accès strictement limité aux informations personnelles.
+
+Pour les paiements, les données bancaires sensibles ne devront pas être stockées directement dans la base de données YODINA. Elles devront être traitées par un prestataire de paiement conforme aux normes applicables, notamment PCI DSS pour les données de cartes.
+
+Les clés secrètes et les identifiants des prestataires devront rester exclusivement côté serveur.
+
+13. EXPÉRIENCE UTILISATEUR ET ACCESSIBILITÉ
+
+Le site doit être facile à utiliser même pour une personne de 14 ans qui découvre Internet.
+
+Prévoir :
+
+-   Des textes courts et simples.
+
+-   Des boutons suffisamment grands.
+
+-   Des formulaires organisés en étapes.
+
+-   Une barre de progression.
+
+-   Des indications pour chaque question.
+
+-   Des messages d'erreur faciles à comprendre.
+
+-   Un retour possible aux étapes précédentes.
+
+-   Une navigation claire.
+
+-   Des couleurs cohérentes.
+
+-   Une bonne lisibilité.
+
+-   Une utilisation possible avec un clavier.
+
+-   Des contrastes conformes aux recommandations WCAG 2.2 AA.
+
+Le site devra fonctionner correctement sur :
+
+-   Android.
+
+-   iPhone.
+
+-   Tablettes.
+
+-   Ordinateurs.
+
+-   Navigateurs modernes.
+
+Prévoir une optimisation particulière pour les connexions Internet lentes.
+
+14. RÉFÉRENCEMENT ET VISIBILITÉ INTERNATIONALE
+
+Le site doit être conçu pour être facilement trouvé sur les moteurs de recherche.
+
+Prévoir :
+
+-   Des titres et descriptions SEO.
+
+-   Des URL propres.
+
+-   Un sitemap XML.
+
+-   Un fichier robots.txt.
+
+-   Des images optimisées.
+
+-   Des données structurées pertinentes.
+
+-   Une configuration multilingue SEO.
+
+-   Une bonne vitesse de chargement.
+
+-   Une connexion à Google Search Console et à des outils d'analyse respectueux de la vie privée.
+
+Exemples de recherches que le site devra pouvoir cibler :
+
+-   Communauté de développement personnel.
+
+-   Formation en entrepreneuriat.
+
+-   Communauté digitale internationale.
+
+-   Opportunités de business.
+
+-   Formation aux compétences numériques.
+
+-   Réseau d'entrepreneurs africains.
+
+-   Communauté YODINA.
+
+15. COORDONNÉES OFFICIELLES DE YODINA
+
+Toutes les pages importantes devront présenter un accès facile aux coordonnées officielles.
+
+Nom : YODINA
+
+Adresse : Ville de Beni, Nord-Kivu, République démocratique du Congo.
+
+Téléphones et WhatsApp :
+
+-   +243 970 212 187
+
+-   +242 826 910 062
+
+Liens WhatsApp :
+
+-   https://wa.me/243970212187
+
+-   https://wa.me/242826910062
+
+Groupe WhatsApp :
+
+https://chat.whatsapp.com/DmbP8PMa2UL7mDF998g5To?s=cl&p=a&iam=2
+
+Page Facebook :
+
+https://www.facebook.com/profile.php?id=61596538677653
+
+Prévoir également une section Contact avec un formulaire de message sécurisé.
+
+16. STRATÉGIE POUR ATTIRER ET FIDÉLISER LES MEMBRES
+
+Le site doit être conçu pour transformer un visiteur intéressé en membre actif et engagé.
+
+Pour atteindre cet objectif, prévoir :
+
+22. Une présentation claire de la valeur de YODINA dès la première page.
+
+23. Un parcours d'inscription court et agréable.
+
+24. Une présentation transparente des avantages.
+
+25. Des accompagnements gratuits clairement identifiés.
+
+26. Des témoignages authentiques.
+
+27. Des photos et vidéos des activités réelles.
+
+28. Des actualités régulières.
+
+29. Des formations et événements communautaires.
+
+30. Un espace personnel pour chaque membre.
+
+31. Des notifications utiles et non abusives.
+
+32. Des possibilités de participation et de représentation locale.
+
+33. Une communication régulière en français et en anglais.
+
+L'objectif n'est pas simplement d'obtenir beaucoup d'inscriptions, mais de construire une communauté de membres satisfaits, actifs et fidèles.
+
+Aucune promesse de revenus garantis, de réussite automatique ou d'opportunités financières certaines ne devra être utilisée dans la communication.
+
+17. ORGANISATION DU PROJET EN PHASES
+
+Le développement devra se faire progressivement afin de garantir la qualité et la sécurité.
+
+PHASE 1 : SITE OFFICIEL ET INSCRIPTIONS
+
+-   Identité visuelle et logo.
+
+-   Page d'accueil.
+
+-   Présentation de la communauté.
+
+-   Formulaire d'inscription.
+
+-   Questions de motivation.
+
+-   Choix des accompagnements gratuits.
+
+-   Version française et anglaise.
+
+-   Confirmation d'inscription.
+
+-   Base de données sécurisée.
+
+-   Tableau de bord administrateur.
+
+-   Liens WhatsApp et Facebook.
+
+PHASE 2 : PAIEMENT INTERNATIONAL
+
+-   Choix du prestataire.
+
+-   Intégration des paiements.
+
+-   Mobile Money en RDC selon compatibilité.
+
+-   Cartes bancaires internationales.
+
+-   USD, EUR, CDF et autres devises compatibles.
+
+-   Gestion des transactions.
+
+-   Reçus et historiques.
+
+-   Tableau de bord financier.
+
+-   Gestion des remboursements.
+
+PHASE 3 : DÉVELOPPEMENT DE LA PLATEFORME COMMUNAUTAIRE
+
+-   Espace membre.
+
+-   Formations en ligne.
+
+-   Bibliothèque de ressources.
+
+-   Calendrier des événements.
+
+-   Notifications.
+
+-   Gestion des représentants locaux.
+
+-   Réseau international.
+
+-   Espace de communication entre membres, selon les règles de confidentialité.
+
+18. TESTS ET VALIDATION AVANT PUBLICATION
+
+Le développeur devra effectuer des tests complets avant la mise en ligne.
+
+Les tests devront notamment couvrir :
+
+-   L'inscription avec des données correctes.
+
+-   Les champs obligatoires.
+
+-   Les adresses e-mail incorrectes.
+
+-   Les numéros internationaux.
+
+-   Les inscriptions en double.
+
+-   Les changements de langue.
+
+-   La conservation des données pendant la navigation.
+
+-   La sélection de plusieurs accompagnements.
+
+-   La dernière question sur la représentation.
+
+-   Les erreurs de connexion.
+
+-   Les permissions administrateur.
+
+-   La confidentialité des données.
+
+-   Les paiements réussis, échoués et annulés en environnement de test.
+
+-   L'affichage sur Android, iPhone, tablette et ordinateur.
+
+-   Les performances avec une connexion lente.
+
+Une procédure de recette devra être organisée avec le responsable de YODINA avant la publication définitive.
+
+19. NOM DE DOMAINE ET MISE EN LIGNE
+
+Le développeur devra accompagner YODINA dans l'acquisition et la configuration d'un nom de domaine professionnel.
+
+Noms proposés, sous réserve de disponibilité :
+
+-   yodina.org
+
+-   yodina.com
+
+-   yodina.net
+
+Le domaine devra être associé à :
+
+-   Un certificat SSL.
+
+-   Un hébergement fiable.
+
+-   Une base de données sécurisée.
+
+-   Une adresse e-mail professionnelle.
+
+-   Un système de sauvegarde.
+
+-   Une surveillance technique.
+
+Prévoir par exemple des adresses professionnelles telles que :
+
+-   contact@yodina.org
+
+-   support@yodina.org
+
+-   administration@yodina.org
+
+Ces adresses devront être créées chez un fournisseur de messagerie adapté.
+
+20. LIVRABLES ATTENDUS DU DÉVELOPPEUR
+
+À la fin du projet, le développeur devra fournir :
+
+34. Le site web complet et fonctionnel.
+
+35. Le code source intégral.
+
+36. Le logo et les éléments graphiques.
+
+37. Les fichiers de configuration.
+
+38. La structure de la base de données.
+
+39. Les scripts de migration.
+
+40. Les règles de sécurité.
+
+41. La documentation d'installation.
+
+42. La documentation d'administration.
+
+43. Les instructions de déploiement.
+
+44. Les accès aux services créés pour YODINA.
+
+45. Les résultats des tests.
+
+46. La procédure de sauvegarde et de restauration.
+
+47. Les instructions de maintenance.
+
+Tous les comptes, domaines, bases de données et services devront être créés au nom de YODINA ou de son responsable désigné.
+
+Le code source et les droits d'exploitation du projet devront être remis conformément au contrat signé avec le développeur.
+
+21. CRITÈRES DE RÉUSSITE DU PROJET
+
+Le projet sera considéré comme terminé lorsque :
+
+-   Le site sera accessible sur Internet.
+
+-   Le design sera conforme à l'identité visuelle de YODINA.
+
+-   Le site sera entièrement responsive.
+
+-   Les deux langues fonctionneront correctement.
+
+-   Les inscriptions seront réellement enregistrées.
+
+-   Les membres recevront une confirmation fiable.
+
+-   Les doublons seront correctement gérés.
+
+-   L'administration sera protégée.
+
+-   Les données personnelles seront sécurisées.
+
+-   Les coordonnées officielles seront fonctionnelles.
+
+-   Le système de paiement sera testé et opérationnel avant son activation.
+
+-   Les performances et l'accessibilité auront été vérifiées.
+
+-   Le code source et la documentation auront été remis.
+
+22. MESSAGE FINAL À L'AGENCE OU AU DÉVELOPPEUR
+
+Nous ne souhaitons pas simplement obtenir un site Internet classique.
+
+Nous voulons construire une véritable plateforme communautaire internationale, avec une identité forte, une expérience utilisateur professionnelle et une architecture technique capable d'évoluer au fil du temps.
+
+YODINA doit être perçue comme une communauté sérieuse, accueillante, ambitieuse et tournée vers l'avenir.
+
+Le visiteur doit comprendre rapidement notre mission, découvrir les avantages de notre communauté et pouvoir s'inscrire sans difficulté.
+
+Le membre doit se sentir accueilli, valorisé et encouragé à participer aux activités.
+
+Le responsable de la communauté doit disposer d'outils efficaces pour gérer les inscriptions, les membres, les formations, les représentants et les paiements.
+
+Nous attendons donc du développeur une véritable collaboration professionnelle, avec des propositions techniques pertinentes, une conception moderne, un code propre, une sécurité rigoureuse et une documentation complète.
+
+Notre ambition est de faire de YODINA une communauté internationale reconnue pour l'apprentissage, l'entraide, l'entrepreneuriat, le développement personnel et les opportunités numériques.
+
+YODINA – Ensemble, apprenons, évoluons et construisons un avenir meilleur.
+
+Fin du cahier des charges.
+
+COMMUNAUTÉ INTERNATIONALE DE DÉVELOPPEMENT ET D'OPPORTUNITÉS

@@ -1,0 +1,70 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/fraunces';
+
+/* Palette officielle YODINA — voir CLAUDE.md. Bleu marine dominant. */
+@theme {
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Fraunces Variable', ui-serif, Georgia, serif;
+
+  --color-navy: #12345a; /* principale */
+  --color-navy-900: #0b2340;
+  --color-navy-800: #0f2c4c;
+  --color-navy-700: #1a4572;
+  --color-navy-100: #dbe6f2;
+  --color-navy-50: #eef3f9;
+
+  --color-gold: #f4c542; /* mise en valeur */
+  --color-gold-600: #c9970a;
+  --color-gold-100: #fdf2cc;
+
+  --color-sky: #38bdf8; /* fraîcheur */
+  --color-sky-700: #0369a1; /* texte lisible sur fond clair */
+  --color-sky-100: #e0f4fe;
+
+  --color-crimson: #8b1e2d; /* secondaire */
+  --color-crimson-100: #f6e3e6;
+
+  --color-mist: #f1f5f9; /* fond sections secondaires */
+  --color-line: #d9e1ea;
+  --color-ink: #1b2a3b; /* texte courant */
+  --color-ink-soft: #4a5b6e;
+
+  --color-emerald: #16a36a; /* réussite */
+  --color-emerald-700: #0f7a4f; /* texte lisible */
+  --color-emerald-100: #dcf5ea;
+
+  --shadow-card: 0 1px 2px rgb(18 52 90 / 0.06), 0 8px 24px -12px rgb(18 52 90 / 0.18);
+  --radius-card: 1rem;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-white font-sans text-ink antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-display text-navy;
+    text-wrap: balance;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-sky);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}

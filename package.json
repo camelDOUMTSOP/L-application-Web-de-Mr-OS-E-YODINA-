@@ -1,0 +1,36 @@
+{
+  "name": "yodina",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Site officiel de YODINA (Your Dream In Action) — phase 1",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev:api": "npm run dev -w @yodina/api",
+    "dev:web": "npm run dev -w @yodina/web",
+    "dev:admin": "npm run dev -w @yodina/admin",
+    "db:migrate:local": "npm run db:migrate:local -w @yodina/api",
+    "build": "npm run build -w @yodina/web && npm run build -w @yodina/admin",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "test": "npm run test --workspaces --if-present",
+    "e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.0",
+    "eslint": "^10.17.0",
+    "prettier": "^3.10.2",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.75.0",
+    "vitest": "^5.1.2"
+  }
+}

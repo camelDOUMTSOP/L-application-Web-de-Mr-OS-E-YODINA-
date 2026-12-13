@@ -1,0 +1,32 @@
+{
+  "name": "@yodina/admin",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 5174",
+    "build": "tsc -p tsconfig.json && vite build",
+    "preview": "vite preview --port 4174",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "@yodina/shared": "*",
+    "react": "latest",
+    "react-dom": "latest",
+    "react-router": "latest",
+    "lucide-react": "latest",
+    "@fontsource-variable/inter": "latest",
+    "@fontsource-variable/fraunces": "latest",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "latest",
+    "@types/react": "latest",
+    "@types/react-dom": "latest",
+    "@vitejs/plugin-react": "latest",
+    "tailwindcss": "latest",
+    "vite": "latest",
+    "jsdom": "latest"
+  }
+}
