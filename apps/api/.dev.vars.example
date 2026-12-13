@@ -1,0 +1,18 @@
+# Copier en `.dev.vars` (ignoré par Git). Valeurs de DÉVELOPPEMENT uniquement.
+ENVIRONMENT=development
+PUBLIC_SITE_URL=http://localhost:5173
+ADMIN_SITE_URL=http://localhost:5174
+# Clé secrète de test Turnstile (réussit toujours) — nécessite l'accès réseau à Cloudflare.
+TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA
+# Ignore l'appel à Turnstile (refusé si ENVIRONMENT=production). Utile hors ligne et en tests.
+TURNSTILE_BYPASS=true
+# Sans clé Resend, les emails restent en attente dans la boîte d'envoi.
+RESEND_API_KEY=
+EMAIL_FROM="YODINA <onboarding@resend.dev>"
+EMAIL_REPLY_TO=
+CONTACT_NOTIFY_EMAIL=
+APP_SECRET=dev-only-secret-change-me-0123456789abcdef
+# Identité administrateur simulée (refusée si ENVIRONMENT=production).
+DEV_ADMIN_EMAIL=dev-admin@yodina.local
+CF_ACCESS_TEAM_DOMAIN=
+CF_ACCESS_AUD=

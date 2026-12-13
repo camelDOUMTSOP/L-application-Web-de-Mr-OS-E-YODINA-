@@ -1,0 +1,41 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "yodina-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "observability": { "enabled": true },
+
+  // Base de données. Remplacer database_id par l'identifiant réel (voir docs/deployment.md).
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "yodina",
+      "database_id": "REPLACE_WITH_D1_DATABASE_ID",
+      "migrations_dir": "migrations"
+    }
+  ],
+
+  // Limitation des soumissions abusives (par IP et par route).
+  "ratelimits": [
+    { "name": "RATE_LIMITER", "namespace_id": "1001", "simple": { "limit": 10, "period": 60 } }
+  ],
+
+  // Reprise des emails en échec (boîte d'envoi).
+  "triggers": { "crons": ["*/10 * * * *"] },
+
+  // Variables NON secrètes. Les secrets (TURNSTILE_SECRET_KEY, RESEND_API_KEY, APP_SECRET)
+  // se définissent avec `wrangler secret put` — jamais ici.
+  "vars": {
+    "ENVIRONMENT": "production",
+    "PUBLIC_SITE_URL": "https://yodina.example",
+    "ADMIN_SITE_URL": "https://admin.yodina.example",
+    "CF_ACCESS_TEAM_DOMAIN": "REPLACE_WITH_TEAM.cloudflareaccess.com",
+    "CF_ACCESS_AUD": "REPLACE_WITH_ACCESS_APPLICATION_AUD_TAG",
+    "EMAIL_FROM": "YODINA <noreply@yodina.example>",
+    "EMAIL_REPLY_TO": "contact@yodina.example",
+    "CONTACT_NOTIFY_EMAIL": "administration@yodina.example"
+  }
+  // Routes (après achat du domaine) :
+  // "routes": [{ "pattern": "yodina.example/api/*", "zone_name": "yodina.example" },
+  //            { "pattern": "admin.yodina.example/api/*", "zone_name": "yodina.example" }]
+}
