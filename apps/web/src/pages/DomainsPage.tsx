@@ -6,7 +6,7 @@ import { CheckList } from '../components/ui/CheckList';
 import { Container } from '../components/ui/Container';
 import { PhotoTile } from '../components/ui/PhotoTile';
 import { PageHero } from '../components/ui/PageHero';
-import { DOMAIN_PHOTOS, pick } from '../config/photos';
+import { DOMAIN_PHOTOS, pick, PAGE_PHOTOS } from '../config/photos';
 import { localePath, useDict, useLocale } from '../i18n';
 
 export function DomainsPage() {
@@ -15,7 +15,7 @@ export function DomainsPage() {
   const p = d.domains;
   return (
     <PageShell>
-      <PageHero eyebrow={p.hero.eyebrow} title={p.hero.title} lead={p.hero.lead} />
+      <PageHero photos={PAGE_PHOTOS.domains} eyebrow={p.hero.eyebrow} title={p.hero.title} lead={p.hero.lead} />
 
       <nav aria-label={p.indexLabel} className="border-b border-line bg-white">
         <Container>

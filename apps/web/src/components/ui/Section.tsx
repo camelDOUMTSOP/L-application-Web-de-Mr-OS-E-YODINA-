@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Container } from './Container';
+import { TypeText } from './TypeText';
 
 type Tone = 'white' | 'mist' | 'navy';
 
@@ -64,7 +65,7 @@ export function SectionHeading({
         id={id}
         className={`text-3xl font-semibold leading-tight sm:text-4xl ${onDark ? 'text-white' : ''}`}
       >
-        {title}
+        <TypeText text={title} />
       </Tag>
       <span className={`gold-rule mt-5 ${center ? 'mx-auto' : ''}`} aria-hidden="true" />
       {lead ? (

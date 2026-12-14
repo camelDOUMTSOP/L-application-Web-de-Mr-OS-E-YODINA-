@@ -1,4 +1,5 @@
 import { PageShell } from '../components/layout/PageShell';
+import { PAGE_PHOTOS } from '../config/photos';
 import { ContactList } from '../components/layout/ContactList';
 import { Container } from '../components/ui/Container';
 import { PageHero } from '../components/ui/PageHero';
@@ -9,7 +10,7 @@ export function ContactPage() {
   const c = useDict().contact;
   return (
     <PageShell>
-      <PageHero eyebrow={c.hero.eyebrow} title={c.hero.title} lead={c.hero.lead} />
+      <PageHero photos={PAGE_PHOTOS.contact} eyebrow={c.hero.eyebrow} title={c.hero.title} lead={c.hero.lead} />
       <div className="bg-mist py-14 sm:py-20">
         <Container className="grid gap-8 lg:grid-cols-[0.9fr_1.1fr]">
           <section

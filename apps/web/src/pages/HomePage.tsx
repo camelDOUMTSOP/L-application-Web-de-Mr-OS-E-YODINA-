@@ -6,6 +6,7 @@ import { FounderBand } from '../components/sections/FounderBand';
 import { Testimonials } from '../components/sections/Testimonials';
 import { PhotoBackdrop } from '../components/ui/PhotoBackdrop';
 import { PhotoTile } from '../components/ui/PhotoTile';
+import { TypeText } from '../components/ui/TypeText';
 import { ButtonLink } from '../components/ui/Button';
 import { Container } from '../components/ui/Container';
 import { Section, SectionHeading } from '../components/ui/Section';
@@ -26,9 +27,9 @@ export function HomePage() {
             <p className="rise-in mb-5 text-xs font-bold uppercase tracking-[0.2em] text-gold">{h.hero.eyebrow}</p>
             <h1
               id="hero-title"
-              className="rise-in rise-in-2 text-[2.35rem] font-semibold uppercase leading-[1.08] tracking-tight text-white sm:text-5xl lg:text-[3.6rem]"
+              className="text-[2.35rem] font-semibold uppercase leading-[1.08] tracking-tight text-white sm:text-5xl lg:text-[3.6rem]"
             >
-              {h.hero.title}
+              <TypeText text={h.hero.title} />
             </h1>
             <span className="gold-rule mt-6" aria-hidden="true" />
             <p className="rise-in rise-in-3 mt-6 max-w-2xl text-lg leading-relaxed text-white sm:text-xl">{h.hero.lead1}</p>

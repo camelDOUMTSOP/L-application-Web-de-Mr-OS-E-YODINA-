@@ -5,7 +5,7 @@ import { ButtonLink } from '../components/ui/Button';
 import { PhotoTile } from '../components/ui/PhotoTile';
 import { PageHero } from '../components/ui/PageHero';
 import { Section, SectionHeading } from '../components/ui/Section';
-import { pick, VALUE_PHOTOS } from '../config/photos';
+import { pick, VALUE_PHOTOS, PAGE_PHOTOS } from '../config/photos';
 import { localePath, useDict, useLocale } from '../i18n';
 
 export function AboutPage() {
@@ -14,7 +14,7 @@ export function AboutPage() {
   const a = d.about;
   return (
     <PageShell>
-      <PageHero eyebrow={a.hero.eyebrow} title={a.hero.title} lead={a.hero.lead} />
+      <PageHero photos={PAGE_PHOTOS.about} eyebrow={a.hero.eyebrow} title={a.hero.title} lead={a.hero.lead} />
 
       <Section labelledBy="about-intro">
         <div data-reveal-group className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr]">

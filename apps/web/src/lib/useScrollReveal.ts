@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 
-const PENDING = '[data-reveal]:not(.is-revealed), [data-reveal-group] > :not(.is-revealed)';
+const PENDING =
+  '[data-reveal]:not(.is-revealed), [data-reveal-group] > :not(.is-revealed), [data-type]:not(.is-revealed)';
 
 /**
  * Fait apparaître le contenu au fil du défilement (styles dans index.css).
@@ -20,6 +21,11 @@ export function useScrollReveal(key: string) {
         for (const entry of entries) {
           if (!entry.isIntersecting) continue;
           const el = entry.target as HTMLElement;
+          if (el.hasAttribute('data-type')) {
+            el.classList.add('is-revealed');
+            io.unobserve(el);
+            continue;
+          }
           // Décalage léger entre les éléments qui apparaissent en même temps (cartes d'une même rangée).
           el.style.transitionDelay = `${Math.min(batch, 5) * 0.1}s`;
           el.classList.add('is-revealed');

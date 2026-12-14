@@ -14,8 +14,44 @@ export const HERO_PHOTOS: string[] = [
   p('formation-enseignante'),
   p('mentorat'),
 ];
-/** Fond flouté par défaut (héros et bandeaux des pages). */
+/** Fond par défaut. */
 export const COMMUNITY_PHOTOS = HERO_PHOTOS;
+
+/** Bandeaux d'ouverture : une sélection différente par page (6 photos chacune, rotation calée sur 6). */
+export const PAGE_PHOTOS = {
+  about: [
+    p('communaute-escaliers'),
+    p('solidarite-mains'),
+    p('equipe-bureau'),
+    p('communaute-formation'),
+    p('mentorat'),
+    p('reseau-visioconference'),
+  ],
+  domains: [
+    p('marche-entrepreneur'),
+    p('numerique-ordinateur'),
+    p('entrepreneuriat-poignee-de-main'),
+    p('competences-ordinateur'),
+    p('reseau-visioconference'),
+    p('communaute-formation'),
+  ],
+  programs: [
+    p('mentorat'),
+    p('communaute-formation'),
+    p('numerique-ordinateur'),
+    p('formation-enseignante'),
+    p('competences-ordinateur'),
+    p('marche-entrepreneur'),
+  ],
+  contact: [
+    p('reseau-visioconference'),
+    p('equipe-bureau'),
+    p('numerique-ordinateur'),
+    p('communaute-escaliers'),
+    p('engagement-poignee-de-main'),
+    p('solidarite-mains'),
+  ],
+} satisfies Record<string, string[]>;
 
 /** « Pourquoi rejoindre YODINA » : 6 cartes. */
 export const WHY_PHOTOS: string[] = [

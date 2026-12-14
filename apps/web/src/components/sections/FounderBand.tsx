@@ -1,6 +1,7 @@
 import { ArrowRight } from 'lucide-react';
 import { localePath, useDict, useLocale } from '../../i18n';
 import { ButtonLink } from '../ui/Button';
+import { TypeText } from '../ui/TypeText';
 import { Section } from '../ui/Section';
 
 /** Présentation du fondateur sur l'accueil : photo réelle et texte de la page « À propos » (aucun texte ajouté). */
@@ -29,7 +30,7 @@ export function FounderBand() {
         <div>
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-sky-700">{f.eyebrow}</p>
           <h2 id="founder-band-title" className="mt-3 text-3xl font-semibold sm:text-4xl">
-            {f.title}
+            <TypeText text={f.title} />
           </h2>
           <span className="gold-rule mt-5" aria-hidden="true" />
           <p className="mt-6 text-xl font-semibold leading-snug text-navy">{f.lead}</p>

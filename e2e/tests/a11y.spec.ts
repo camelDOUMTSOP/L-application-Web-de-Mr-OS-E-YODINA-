@@ -11,9 +11,9 @@ for (const path of ['/fr/', '/en/', '/fr/about', '/fr/domains', '/fr/programs', 
     await page.waitForLoadState('networkidle');
     // Contenu à apparition progressive : on l'affiche entièrement avant de mesurer les contrastes.
     await page.evaluate(() =>
-      document.querySelectorAll('[data-reveal], [data-reveal-group] > *').forEach((el) => el.classList.add('is-revealed')),
+      document.querySelectorAll('[data-reveal], [data-reveal-group] > *, [data-type]').forEach((el) => el.classList.add('is-revealed')),
     );
-    await page.waitForTimeout(1500);
+    await page.waitForTimeout(2500);
     const results = await new AxeBuilder({ page }).withTags(TAGS).analyze();
     expect(results.violations.map((v) => `${v.id}: ${v.nodes[0]?.target.join(' ')}`)).toEqual([]);
   });

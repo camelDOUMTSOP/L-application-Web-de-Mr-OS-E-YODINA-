@@ -7,7 +7,7 @@ import { Container } from '../components/ui/Container';
 import { PhotoTile } from '../components/ui/PhotoTile';
 import { PageHero } from '../components/ui/PageHero';
 import { Section, SectionHeading } from '../components/ui/Section';
-import { pick, PROGRAM_PHOTOS } from '../config/photos';
+import { pick, PROGRAM_PHOTOS, PAGE_PHOTOS } from '../config/photos';
 import { localePath, useDict, useLocale } from '../i18n';
 
 export function ProgramsPage() {
@@ -16,7 +16,7 @@ export function ProgramsPage() {
   const p = d.programs;
   return (
     <PageShell>
-      <PageHero eyebrow={p.hero.eyebrow} title={p.hero.title} lead={p.hero.lead} />
+      <PageHero photos={PAGE_PHOTOS.programs} eyebrow={p.hero.eyebrow} title={p.hero.title} lead={p.hero.lead} />
 
       <div className="bg-gold-100">
         <Container className="flex items-start gap-4 py-6">

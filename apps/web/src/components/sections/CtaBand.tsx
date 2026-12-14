@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Container } from '../ui/Container';
+import { TypeText } from '../ui/TypeText';
 
 /** Appel à l'action final (bandeau marine). */
 export function CtaBand({
@@ -23,7 +24,7 @@ export function CtaBand({
             id={id}
             className="mx-auto max-w-3xl text-3xl font-semibold leading-tight text-white sm:text-4xl"
           >
-            {title}
+            <TypeText text={title} />
           </h2>
           <span className="gold-rule mx-auto mt-5" aria-hidden="true" />
           {text ? <p className="mx-auto mt-6 max-w-2xl text-lg text-white/85">{text}</p> : null}

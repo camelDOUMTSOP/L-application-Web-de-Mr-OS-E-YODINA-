@@ -77,7 +77,7 @@
     html {
       scroll-behavior: auto;
     }
-    *:not([data-reveal], [data-reveal-group] > *),
+    *:not([data-reveal], [data-reveal-group] > *, .type-char),
     *::before,
     *::after {
       transition-duration: 0.01ms !important;
@@ -177,7 +177,19 @@
   }
 }
 
-/* ---- Fond photo flouté, en fondu (6 photos : 6 s chacune, cycle de 36 s) ---- */
+/*
+ * Titres qui s'écrivent lettre par lettre (TypeText). L'opacité seule change : pas de mouvement,
+ * donc l'effet reste actif même avec « réduire les animations ».
+ */
+.reveal-ready [data-type] .type-char {
+  opacity: 0;
+}
+.reveal-ready [data-type].is-revealed .type-char {
+  opacity: 1;
+  transition: opacity 0.12s linear var(--d) !important;
+}
+
+/* ---- Fond photo (très léger flou), en fondu (6 photos : 6 s chacune, cycle de 36 s) ---- */
 .photo-backdrop {
   position: absolute;
   inset: 0;
@@ -195,7 +207,7 @@
   height: 100%;
   object-fit: cover;
   object-position: 50% 30%;
-  filter: blur(4px) saturate(0.9);
+  filter: blur(1px) saturate(1.05);
   transform: scale(1.08);
   opacity: 0;
   animation: photo-fade 36s linear infinite;
@@ -226,8 +238,8 @@
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(90deg, rgb(11 35 64 / 0.94) 0%, rgb(11 35 64 / 0.7) 42%, rgb(11 35 64 / 0.25) 100%),
-    linear-gradient(180deg, rgb(11 35 64 / 0.1), rgb(11 35 64 / 0.6));
+    linear-gradient(90deg, rgb(11 35 64 / 0.82) 0%, rgb(11 35 64 / 0.55) 45%, rgb(11 35 64 / 0.12) 100%),
+    linear-gradient(180deg, rgb(11 35 64 / 0.05), rgb(11 35 64 / 0.45));
 }
 
 /* Tuiles photo (cartes, membres) : ratio fixe, voile bas pour les légendes. */
