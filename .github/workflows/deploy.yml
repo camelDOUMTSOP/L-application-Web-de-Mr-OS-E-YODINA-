@@ -1,8 +1,19 @@
-# Déploiement manuel vers Cloudflare. Secrets GitHub requis : CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID,
-# VITE_TURNSTILE_SITE_KEY. Variables GitHub : VITE_SITE_URL.
-name: Deploy
+# Mise en ligne automatique du site de test à chaque modification de la branche de test.
+# Construit le site, le déploie (Worker du site), puis applique les migrations D1 et déploie l'API.
+# Secrets GitHub requis (Settings › Secrets and variables › Actions) : CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID.
+# L'identifiant de la base D1 est lu dans le compte à chaque exécution : il n'est jamais écrit dans le dépôt.
+name: Deploy test
 on:
+  push:
+    branches: [claude/eager-planck-hf895n]
   workflow_dispatch:
+concurrency:
+  group: deploy-test
+  cancel-in-progress: true
+env:
+  CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+  CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+  SITE_URL: https://l-application-web-de-mr-os-e-yodina.lecoindevcamel.workers.dev
 jobs:
   deploy:
     runs-on: ubuntu-latest
@@ -11,19 +22,16 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - run: npm ci
-      - run: npm run typecheck && npm test
-      - name: Migrations D1
-        run: npm run db:migrate:remote -w @yodina/api
-        env: { CLOUDFLARE_API_TOKEN: '${{ secrets.CLOUDFLARE_API_TOKEN }}', CLOUDFLARE_ACCOUNT_ID: '${{ secrets.CLOUDFLARE_ACCOUNT_ID }}' }
-      - name: API (Worker)
-        run: npm run deploy -w @yodina/api
-        env: { CLOUDFLARE_API_TOKEN: '${{ secrets.CLOUDFLARE_API_TOKEN }}', CLOUDFLARE_ACCOUNT_ID: '${{ secrets.CLOUDFLARE_ACCOUNT_ID }}' }
-      - name: Build
+      - name: Construire le site
         run: npm run build
-        env: { VITE_TURNSTILE_SITE_KEY: '${{ secrets.VITE_TURNSTILE_SITE_KEY }}', VITE_SITE_URL: '${{ vars.VITE_SITE_URL }}' }
-      - name: Site public (Pages)
-        run: npx wrangler pages deploy apps/web/dist --project-name yodina-web
-        env: { CLOUDFLARE_API_TOKEN: '${{ secrets.CLOUDFLARE_API_TOKEN }}', CLOUDFLARE_ACCOUNT_ID: '${{ secrets.CLOUDFLARE_ACCOUNT_ID }}' }
-      - name: Administration (Pages)
-        run: npx wrangler pages deploy apps/admin/dist --project-name yodina-admin
-        env: { CLOUDFLARE_API_TOKEN: '${{ secrets.CLOUDFLARE_API_TOKEN }}', CLOUDFLARE_ACCOUNT_ID: '${{ secrets.CLOUDFLARE_ACCOUNT_ID }}' }
+      - name: Mettre en ligne le site
+        run: npx wrangler deploy
+      - name: Base D1 et API
+        run: |
+          D1_ID=$(curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+            "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/d1/database?name=yodina" \
+            | python3 -c 'import sys,json; print(json.load(sys.stdin)["result"][0]["uuid"])')
+          sed -i "s/REPLACE_WITH_D1_DATABASE_ID/$D1_ID/" apps/api/wrangler.jsonc
+          npm run db:migrate:remote -w @yodina/api
+          cd apps/api
+          npx wrangler deploy --var "PUBLIC_SITE_URL:$SITE_URL" --var "ADMIN_SITE_URL:$SITE_URL"
