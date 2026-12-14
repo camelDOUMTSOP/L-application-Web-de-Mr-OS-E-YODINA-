@@ -10,7 +10,7 @@ export function FounderBand() {
   const f = d.about.founder;
   return (
     <Section tone="white" labelledBy="founder-band-title">
-      <div className="grid items-center gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
+      <div data-reveal-group className="grid items-center gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
         <figure className="mx-auto w-full max-w-sm">
           <div className="photo-tile relative overflow-hidden rounded-[var(--radius-card)] shadow-card">
             <img

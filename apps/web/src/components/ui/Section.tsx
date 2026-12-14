@@ -52,7 +52,7 @@ export function SectionHeading({
 }: SectionHeadingProps) {
   const center = align === 'center';
   return (
-    <div className={`max-w-3xl ${center ? 'mx-auto text-center' : ''}`}>
+    <div data-reveal className={`max-w-3xl ${center ? 'mx-auto text-center' : ''}`}>
       {eyebrow ? (
         <p
           className={`mb-3 text-xs font-bold uppercase tracking-[0.18em] ${onDark ? 'text-gold' : 'text-sky-700'}`}

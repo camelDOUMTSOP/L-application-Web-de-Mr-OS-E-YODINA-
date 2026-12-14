@@ -84,6 +84,10 @@ export const home = {
     title: 'Des membres de YODINA',
     lead: 'Des membres de la communauté, dans plusieurs villes de la République démocratique du Congo.',
     listLabel: 'Membres de la communauté',
+    previous: 'Membre précédent',
+    next: 'Membre suivant',
+    pause: 'Mettre en pause le défilement des membres',
+    play: 'Relancer le défilement des membres',
   },
   testimonials: {
     eyebrow: 'Témoignages',

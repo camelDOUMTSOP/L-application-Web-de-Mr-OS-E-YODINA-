@@ -36,7 +36,7 @@ export function ProgramsPage() {
               aria-labelledby={`${it.id}-title`}
               className="scroll-mt-4 rounded-[var(--radius-card)] border border-line bg-white p-8 shadow-card sm:p-10"
             >
-              <div className="grid gap-8 lg:grid-cols-[1fr_1.1fr] lg:gap-12">
+              <div data-reveal-group className="grid gap-8 lg:grid-cols-[1fr_1.1fr] lg:gap-12">
                 <div>
                   <PhotoTile src={pick(PROGRAM_PHOTOS, i)} className="aspect-[16/9] rounded-2xl" position="50% 25%">
                     <span className="absolute left-4 top-4 rounded-full bg-emerald-700 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-white">
@@ -67,7 +67,7 @@ export function ProgramsPage() {
 
       <Section labelledBy="steps-title">
         <SectionHeading id="steps-title" title={p.steps.title} align="center" />
-        <ol className="mt-12 grid gap-6 md:grid-cols-3">
+        <ol data-reveal-group className="mt-12 grid gap-6 md:grid-cols-3">
           {p.steps.items.map((s, i) => (
             <li key={s.title} className="relative rounded-[var(--radius-card)] border border-line bg-white p-7 shadow-card">
               <span

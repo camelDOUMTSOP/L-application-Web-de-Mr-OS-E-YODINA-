@@ -41,7 +41,7 @@ export function Testimonials() {
       />
       <div className="mt-12" aria-live="polite" aria-busy={state.status === 'loading'}>
         {items.length > 0 ? (
-          <ul aria-label={d.listLabel} className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <ul aria-label={d.listLabel} data-reveal-group className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {items.map((t) => (
               <li
                 key={t.id}

@@ -46,7 +46,7 @@ export function DomainsPage() {
               aria-labelledby={`${it.id}-title`}
               className="scroll-mt-4 overflow-hidden rounded-[var(--radius-card)] border border-line bg-white shadow-card"
             >
-              <div className="grid lg:grid-cols-[0.9fr_1.1fr]">
+              <div data-reveal-group className="grid lg:grid-cols-[0.9fr_1.1fr]">
                 <div className="hero-bg p-8 text-white sm:p-10">
                   <PhotoTile src={pick(DOMAIN_PHOTOS, i)} className="-mx-8 -mt-8 mb-7 aspect-[16/8] sm:-mx-10 sm:-mt-10" position="50% 25%">
                     <p className="absolute bottom-3 right-5 font-display text-5xl font-semibold leading-none text-gold" aria-hidden="true">

@@ -1,4 +1,6 @@
 import type { ReactNode } from 'react';
+import { useLocation } from 'react-router';
+import { useScrollReveal } from '../../lib/useScrollReveal';
 import { useDict } from '../../i18n';
 import { Footer } from './Footer';
 import { Header } from './Header';
@@ -6,6 +8,7 @@ import { Header } from './Header';
 /** Enveloppe commune des pages : lien d'évitement, en-tête, contenu principal, pied de page. */
 export function PageShell({ children }: { children: ReactNode }) {
   const d = useDict();
+  useScrollReveal(useLocation().pathname);
   return (
     <>
       <a

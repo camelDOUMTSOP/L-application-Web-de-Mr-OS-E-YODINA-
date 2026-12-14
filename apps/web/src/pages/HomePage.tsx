@@ -67,7 +67,7 @@ export function HomePage() {
       </section>
 
       <Section id={h.community.id} tone="white" labelledBy="community-title">
-        <div className="grid items-center gap-10 lg:grid-cols-[1fr_1fr]">
+        <div data-reveal-group className="grid items-center gap-10 lg:grid-cols-[1fr_1fr]">
           <SectionHeading id="community-title" eyebrow={h.community.eyebrow} title={h.community.title} />
           <div>
             <p className="text-lg leading-relaxed text-ink-soft">{h.community.text}</p>
@@ -81,7 +81,7 @@ export function HomePage() {
 
       <Section tone="mist" labelledBy="why-title">
         <SectionHeading id="why-title" eyebrow={h.why.eyebrow} title={h.why.title} lead={h.why.lead} align="center" />
-        <ul className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <ul data-reveal-group className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {h.why.items.map((it, i) => (
             <li
               key={it.title}
@@ -102,7 +102,7 @@ export function HomePage() {
 
       <Section tone="white" labelledBy="programs-title">
         <SectionHeading id="programs-title" eyebrow={h.programs.eyebrow} title={h.programs.title} lead={h.programs.lead} align="center" />
-        <ul className="mt-12 grid gap-6 lg:grid-cols-3">
+        <ul data-reveal-group className="mt-12 grid gap-6 lg:grid-cols-3">
           {h.programs.items.map((p, i) => (
             <li
               key={p.id}

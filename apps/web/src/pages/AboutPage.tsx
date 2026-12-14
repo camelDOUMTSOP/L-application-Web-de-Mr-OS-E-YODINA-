@@ -17,7 +17,7 @@ export function AboutPage() {
       <PageHero eyebrow={a.hero.eyebrow} title={a.hero.title} lead={a.hero.lead} />
 
       <Section labelledBy="about-intro">
-        <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr]">
+        <div data-reveal-group className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr]">
           <SectionHeading id="about-intro" title={a.intro.title} />
           <div className="space-y-5 text-lg leading-relaxed text-ink-soft">
             {a.intro.paragraphs.map((p) => (
@@ -28,7 +28,7 @@ export function AboutPage() {
       </Section>
 
       <Section labelledBy="about-founder">
-        <div className="grid items-start gap-10 lg:grid-cols-[0.8fr_1.2fr]">
+        <div data-reveal-group className="grid items-start gap-10 lg:grid-cols-[0.8fr_1.2fr]">
           <figure className="mx-auto w-full max-w-sm lg:sticky lg:top-28">
             <img
               src="/team/founder.webp"
@@ -68,7 +68,7 @@ export function AboutPage() {
       </Section>
 
       <Section tone="mist" labelledBy="about-mission">
-        <div className="grid gap-6 lg:grid-cols-2">
+        <div data-reveal-group className="grid gap-6 lg:grid-cols-2">
           <article
             aria-labelledby="about-mission"
             className="rounded-[var(--radius-card)] bg-navy p-8 text-white shadow-card sm:p-10"
@@ -101,7 +101,7 @@ export function AboutPage() {
           title={a.values.title}
           align="center"
         />
-        <ul className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <ul data-reveal-group className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {a.values.items.map((v, i) => (
             <li
               key={v.title}
@@ -121,7 +121,7 @@ export function AboutPage() {
       </Section>
 
       <Section tone="mist" labelledBy="about-honesty">
-        <div className="mx-auto max-w-3xl rounded-[var(--radius-card)] border-l-4 border-crimson bg-white p-8 shadow-card">
+        <div data-reveal className="mx-auto max-w-3xl rounded-[var(--radius-card)] border-l-4 border-crimson bg-white p-8 shadow-card">
           <h2 id="about-honesty" className="text-2xl font-semibold">
             {a.honesty.title}
           </h2>

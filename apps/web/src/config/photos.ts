@@ -22,22 +22,25 @@ export const WHY_PHOTOS: string[] = [
   p('competences-ordinateur'),
   p('entrepreneuriat-poignee-de-main'),
   p('numerique-ordinateur'),
-  p('formation-enseignante'),
-  p('mentorat'),
+  p('equipe-bureau'),
+  p('communaute-formation'),
   p('reseau-visioconference'),
 ];
 
 /** Accompagnements (3 cartes). */
 export const PROGRAM_PHOTOS: string[] = [p('mentorat'), p('marche-entrepreneur'), p('numerique-ordinateur')];
 
-/** Valeurs (7 cartes). */
+/**
+ * Valeurs (7 cartes, dans l'ordre des titres) : Solidarité, Apprentissage (une formation en salle),
+ * Discipline (travail concentré), Innovation, Intégrité, Leadership (un mentor qui guide), Collaboration.
+ */
 export const VALUE_PHOTOS: string[] = [
   p('solidarite-mains'),
-  p('engagement-poignee-de-main'),
-  p('equipe-mains'),
+  p('communaute-formation'),
+  p('competences-ordinateur'),
   p('communaute-escaliers'),
   p('equipe-bureau'),
-  p('formation-enseignante'),
+  p('mentorat'),
   p('entrepreneuriat-poignee-de-main'),
 ];
 

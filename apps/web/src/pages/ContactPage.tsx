@@ -14,7 +14,7 @@ export function ContactPage() {
         <Container className="grid gap-8 lg:grid-cols-[0.9fr_1.1fr]">
           <section
             aria-labelledby="contact-details"
-            className="self-start rounded-[var(--radius-card)] bg-navy p-8 text-white shadow-card"
+            className="self-start rounded-[var(--radius-card)] bg-navy p-5 text-white shadow-card sm:p-8"
           >
             <h2 id="contact-details" className="text-2xl font-semibold text-white">
               {c.details.title}
@@ -25,7 +25,7 @@ export function ContactPage() {
           </section>
           <section
             aria-labelledby="contact-form-title"
-            className="rounded-[var(--radius-card)] border border-line bg-white p-8 shadow-card"
+            className="rounded-[var(--radius-card)] border border-line bg-white p-5 shadow-card sm:p-8"
           >
             <h2 id="contact-form-title" className="text-2xl font-semibold">
               {c.form.title}

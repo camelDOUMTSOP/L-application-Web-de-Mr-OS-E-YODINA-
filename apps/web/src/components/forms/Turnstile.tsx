@@ -91,7 +91,9 @@ export function Turnstile({ onToken, resetSignal = 0, id = 'turnstile-widget', e
           sitekey: SITE.turnstileSiteKey,
           theme: 'light',
           language: locale,
-          size: 'flexible',
+          // Le format « flexible » exige au moins 300 px : sur un petit écran, format compact
+          // (sinon le widget dépasse et toute la page glisse sur le côté).
+          size: containerRef.current.clientWidth < 300 ? 'compact' : 'flexible',
           callback: (token) => {
             if (cancelled) return;
             setStatus('solved');
@@ -138,7 +140,7 @@ export function Turnstile({ onToken, resetSignal = 0, id = 'turnstile-widget', e
   const retry = useCallback(() => setAttempt((n) => n + 1), []);
 
   return (
-    <div data-testid="turnstile" className="rounded-xl border border-line bg-white p-4">
+    <div data-testid="turnstile" className="rounded-xl border border-line bg-white p-3 sm:p-4">
       <p className="mb-2 flex items-center gap-2 text-sm font-semibold text-navy">
         <ShieldCheck aria-hidden="true" className="size-4 text-emerald-700" />
         {t.title}
@@ -148,7 +150,7 @@ export function Turnstile({ onToken, resetSignal = 0, id = 'turnstile-widget', e
         data-field="turnstileToken"
         tabIndex={-1}
         ref={containerRef}
-        className="min-h-[65px] outline-offset-4"
+        className="min-h-[65px] max-w-full outline-offset-4"
       />
       <div aria-live="polite" className="mt-2 text-sm">
         {status === 'loading' ? <p className="text-ink-soft">{t.loading}</p> : null}

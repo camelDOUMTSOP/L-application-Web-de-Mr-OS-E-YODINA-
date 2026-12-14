@@ -86,6 +86,10 @@ export const home: Dict['home'] = {
     title: 'Members of YODINA',
     lead: 'Members of the community, in several cities across the Democratic Republic of the Congo.',
     listLabel: 'Community members',
+    previous: 'Previous member',
+    next: 'Next member',
+    pause: 'Pause the members slideshow',
+    play: 'Resume the members slideshow',
   },
   testimonials: {
     eyebrow: 'Testimonials',
