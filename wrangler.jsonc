@@ -11,6 +11,9 @@
     "not_found_handling": "404-page",
     "run_worker_first": ["/api/*"]
   },
+  // Relais /api/* vers l'API par liaison de service (appel interne ; un appel workers.dev → workers.dev est refusé).
+  "services": [{ "binding": "API", "service": "yodina-api" }],
+  // Repli uniquement (hors Cloudflare) : adresse publique de l'API.
   "vars": { "API_ORIGIN": "https://yodina-api.lecoindevcamel.workers.dev" },
   "observability": { "enabled": true }
 }

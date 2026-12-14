@@ -14,9 +14,10 @@ export function PhotoBackdrop({ photos = COMMUNITY_PHOTOS }: { photos?: string[]
             key={src}
             src={src}
             alt=""
-            loading={i === 0 ? 'eager' : 'lazy'}
+            loading="eager"
             decoding="async"
-            style={{ animationDelay: `${-i * 4}s` }}
+            // Photo i visible de 4i à 4i+4 s ; décalage de 2 s : la 1re photo est déjà affichée au chargement.
+            style={{ animationDelay: `${i * 4 - 26}s` }}
           />
         ))}
       </div>

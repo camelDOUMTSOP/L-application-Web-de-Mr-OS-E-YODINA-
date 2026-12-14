@@ -160,11 +160,11 @@
   opacity: 0;
   animation: photo-fade 24s linear infinite;
 }
+/* Fondu enchaîné : chaque photo apparaît (1 s) pendant que la précédente disparaît, jamais de fond vide. */
 @keyframes photo-fade {
   0% { opacity: 0; }
-  4% { opacity: 0.9; }
-  6%, 12% { opacity: 0.9; }
-  16% { opacity: 0; }
+  4%, 16.667% { opacity: 0.9; }
+  20.667% { opacity: 0; }
   100% { opacity: 0; }
 }
 /* Voile marine : le texte reste lisible sur toutes les photos. */
