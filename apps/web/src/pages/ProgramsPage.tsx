@@ -7,7 +7,7 @@ import { Container } from '../components/ui/Container';
 import { PhotoTile } from '../components/ui/PhotoTile';
 import { PageHero } from '../components/ui/PageHero';
 import { Section, SectionHeading } from '../components/ui/Section';
-import { photoAt } from '../config/photos';
+import { pick, PROGRAM_PHOTOS } from '../config/photos';
 import { localePath, useDict, useLocale } from '../i18n';
 
 export function ProgramsPage() {
@@ -38,7 +38,7 @@ export function ProgramsPage() {
             >
               <div className="grid gap-8 lg:grid-cols-[1fr_1.1fr] lg:gap-12">
                 <div>
-                  <PhotoTile src={photoAt(i)} className="aspect-[16/9] rounded-2xl" position="50% 25%">
+                  <PhotoTile src={pick(PROGRAM_PHOTOS, i)} className="aspect-[16/9] rounded-2xl" position="50% 25%">
                     <span className="absolute left-4 top-4 rounded-full bg-emerald-700 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-white">
                       {d.common.free}
                     </span>

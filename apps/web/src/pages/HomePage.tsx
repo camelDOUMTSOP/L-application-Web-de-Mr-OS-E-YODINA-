@@ -9,7 +9,7 @@ import { PhotoTile } from '../components/ui/PhotoTile';
 import { ButtonLink } from '../components/ui/Button';
 import { Container } from '../components/ui/Container';
 import { Section, SectionHeading } from '../components/ui/Section';
-import { photoAt } from '../config/photos';
+import { pick, PROGRAM_PHOTOS, WHY_PHOTOS } from '../config/photos';
 import { localePath, useDict, useLocale } from '../i18n';
 
 export function HomePage() {
@@ -87,7 +87,7 @@ export function HomePage() {
               key={it.title}
               className="group card-lift overflow-hidden rounded-[var(--radius-card)] border border-line bg-white shadow-card"
             >
-              <PhotoTile src={photoAt(i)} className="aspect-[16/10]" position="50% 22%">
+              <PhotoTile src={pick(WHY_PHOTOS, i)} className="aspect-[16/10]" position="50% 22%">
                 <p className="absolute inset-x-0 bottom-0 p-5 font-display text-2xl font-semibold leading-tight text-white">
                   {it.title}
                 </p>
@@ -108,7 +108,7 @@ export function HomePage() {
               key={p.id}
               className="group card-lift relative flex flex-col overflow-hidden rounded-[var(--radius-card)] border border-line bg-white shadow-card"
             >
-              <PhotoTile src={photoAt(i + 2)} className="aspect-[16/9]" position="50% 25%">
+              <PhotoTile src={pick(PROGRAM_PHOTOS, i)} className="aspect-[16/9]" position="50% 25%">
                 <span className="absolute left-5 top-5 rounded-full bg-gold px-3 py-1 text-xs font-bold uppercase tracking-wider text-navy-900">
                   {d.common.free}
                 </span>

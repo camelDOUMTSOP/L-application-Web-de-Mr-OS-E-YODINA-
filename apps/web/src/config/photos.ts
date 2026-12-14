@@ -1,16 +1,55 @@
 /**
- * Photos réelles de la communauté (fondateur et membres, fournies par la direction de YODINA).
- * Utilisées en fond flouté et en visuels. Pour remplacer par des photos d'événements : modifier cette liste
- * (fichiers WebP dans apps/web/public/). Ne jamais ajouter d'image qui ne montre pas la communauté réelle.
+ * Photos de la communauté, par emplacement. Fichiers WebP dans apps/web/public/photos/.
+ * Pour remplacer une image (ou par de vraies photos d'événements), changer le fichier ou la liste ci-dessous.
+ * Ne jamais ajouter une image avec filigrane de banque d'images, ni une image qui ne montre pas la communauté.
  */
-export const COMMUNITY_PHOTOS: string[] = [
-  '/team/founder.webp',
-  '/team/members/erick-alimasi.webp',
-  '/team/members/catherine-mwenge.webp',
-  '/team/members/cedric-mukadi.webp',
-  '/team/members/rachel.webp',
-  '/team/members/monique.webp',
+const p = (name: string) => `/photos/${name}.webp`;
+
+/** Fond du héros : 6 photos (la rotation de PhotoBackdrop est calée sur 6). */
+export const HERO_PHOTOS: string[] = [
+  p('communaute-formation'),
+  p('communaute-escaliers'),
+  p('equipe-bureau'),
+  p('solidarite-mains'),
+  p('formation-enseignante'),
+  p('mentorat'),
+];
+/** Fond flouté par défaut (héros et bandeaux des pages). */
+export const COMMUNITY_PHOTOS = HERO_PHOTOS;
+
+/** « Pourquoi rejoindre YODINA » : 6 cartes. */
+export const WHY_PHOTOS: string[] = [
+  p('competences-ordinateur'),
+  p('entrepreneuriat-poignee-de-main'),
+  p('numerique-ordinateur'),
+  p('formation-enseignante'),
+  p('mentorat'),
+  p('reseau-visioconference'),
 ];
 
-/** Photo n° i, en bouclant sur la liste. */
-export const photoAt = (i: number): string => COMMUNITY_PHOTOS[i % COMMUNITY_PHOTOS.length] ?? COMMUNITY_PHOTOS[0]!;
+/** Accompagnements (3 cartes). */
+export const PROGRAM_PHOTOS: string[] = [p('mentorat'), p('marche-entrepreneur'), p('numerique-ordinateur')];
+
+/** Valeurs (7 cartes). */
+export const VALUE_PHOTOS: string[] = [
+  p('solidarite-mains'),
+  p('engagement-poignee-de-main'),
+  p('equipe-mains'),
+  p('communaute-escaliers'),
+  p('equipe-bureau'),
+  p('formation-enseignante'),
+  p('entrepreneuriat-poignee-de-main'),
+];
+
+/** Domaines d'objectifs (6 sections). */
+export const DOMAIN_PHOTOS: string[] = [
+  p('marche-entrepreneur'),
+  p('numerique-ordinateur'),
+  p('solidarite-mains'),
+  p('engagement-poignee-de-main'),
+  p('reseau-visioconference'),
+  p('communaute-formation'),
+];
+
+/** Photo n° i d'une liste, en bouclant. */
+export const pick = (list: string[], i: number): string => list[i % list.length] ?? list[0]!;

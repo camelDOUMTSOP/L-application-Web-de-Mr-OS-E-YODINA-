@@ -6,7 +6,7 @@ import { CheckList } from '../components/ui/CheckList';
 import { Container } from '../components/ui/Container';
 import { PhotoTile } from '../components/ui/PhotoTile';
 import { PageHero } from '../components/ui/PageHero';
-import { photoAt } from '../config/photos';
+import { DOMAIN_PHOTOS, pick } from '../config/photos';
 import { localePath, useDict, useLocale } from '../i18n';
 
 export function DomainsPage() {
@@ -48,7 +48,7 @@ export function DomainsPage() {
             >
               <div className="grid lg:grid-cols-[0.9fr_1.1fr]">
                 <div className="hero-bg p-8 text-white sm:p-10">
-                  <PhotoTile src={photoAt(i + 2)} className="-mx-8 -mt-8 mb-7 aspect-[16/8] sm:-mx-10 sm:-mt-10" position="50% 25%">
+                  <PhotoTile src={pick(DOMAIN_PHOTOS, i)} className="-mx-8 -mt-8 mb-7 aspect-[16/8] sm:-mx-10 sm:-mt-10" position="50% 25%">
                     <p className="absolute bottom-3 right-5 font-display text-5xl font-semibold leading-none text-gold" aria-hidden="true">
                       {String(i + 1).padStart(2, '0')}
                     </p>

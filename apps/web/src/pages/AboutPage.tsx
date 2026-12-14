@@ -5,7 +5,7 @@ import { ButtonLink } from '../components/ui/Button';
 import { PhotoTile } from '../components/ui/PhotoTile';
 import { PageHero } from '../components/ui/PageHero';
 import { Section, SectionHeading } from '../components/ui/Section';
-import { photoAt } from '../config/photos';
+import { pick, VALUE_PHOTOS } from '../config/photos';
 import { localePath, useDict, useLocale } from '../i18n';
 
 export function AboutPage() {
@@ -107,7 +107,7 @@ export function AboutPage() {
               key={v.title}
               className={`group card-lift overflow-hidden rounded-[var(--radius-card)] border border-line bg-white shadow-card ${i === a.values.items.length - 1 ? 'sm:col-span-2 lg:col-span-1' : ''}`}
             >
-              <PhotoTile src={photoAt(i + 1)} className="aspect-[16/10]" position="50% 22%">
+              <PhotoTile src={pick(VALUE_PHOTOS, i)} className="aspect-[16/10]" position="50% 22%">
                 <p className="absolute inset-x-0 bottom-0 p-5 font-display text-2xl font-semibold leading-tight text-white">
                   {v.title}
                 </p>
