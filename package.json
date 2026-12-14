@@ -16,7 +16,7 @@
     "dev:web": "npm run dev -w @yodina/web",
     "dev:admin": "npm run dev -w @yodina/admin",
     "db:migrate:local": "npm run db:migrate:local -w @yodina/api",
-    "build": "npm run build -w @yodina/web && npm run build -w @yodina/admin",
+    "build": "VITE_SITE_URL=${VITE_SITE_URL:-https://l-application-web-de-mr-os-e-yodina.lecoindevcamel.workers.dev} npm run build -w @yodina/web && npm run build -w @yodina/admin",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "lint": "eslint .",
     "format": "prettier --write .",

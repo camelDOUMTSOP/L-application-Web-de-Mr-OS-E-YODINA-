@@ -39,11 +39,17 @@ Non vérifié : le site et l'API n'ont pas encore été testés par l'utilisateu
 - Le jeton API Cloudflare est enregistré dans l'environnement de la session (formulaire sécurisé). À révoquer quand les tests sont finis.
 
 ### Points ouverts sur le test
-1. `VITE_SITE_URL` n'est pas défini au build : les liens canoniques et le sitemap pointent vers `https://yodina.example`.
-   À corriger avant toute mise en ligne réelle (variable de build dans Cloudflare, ou dans la commande de build).
-2. `docs/deployment-test.md` et `scripts/deploy-test.sh` décrivent encore le déploiement **Pages** (qui ne marche pas depuis la session) :
-   à réécrire pour le Worker `l-application-web-de-mr-os-e-yodina` et le build Git.
-3. Pas encore vérifié : `GET /api/health` via le Worker du site, inscription test sur `/fr/join`, dérouler `docs/recette.md`.
+1. **Bloquant pour l'inscription** : l'API refuse les écritures dont l'origine n'est pas `PUBLIC_SITE_URL` (`403 bad_origin`).
+   Le Worker `yodina-api` a été déployé avec une adresse `*.pages.dev` ou `yodina.example` (valeur exacte à vérifier) : il faut mettre
+   `PUBLIC_SITE_URL` et `ADMIN_SITE_URL` à `https://l-application-web-de-mr-os-e-yodina.lecoindevcamel.workers.dev`.
+   Le session ne peut pas redéployer l'API (téléversement refusé) : action dans le tableau de bord (*Workers & Pages* → `yodina-api`
+   → *Settings* → *Variables*), ou `scripts/deploy-test.sh` depuis un ordinateur. Détails : `docs/deployment-test.md`.
+2. ~~`VITE_SITE_URL` non défini~~ — **traité** : `package.json` (script `build`) fixe la valeur du site de test par défaut ; une variable
+   `VITE_SITE_URL` définie dans Cloudflare la remplace. Vérifié : canoniques et sitemap pointent vers le site de test.
+3. ~~Doc de déploiement Pages~~ — **traitée** : `docs/deployment-test.md` et `scripts/deploy-test.sh` décrivent le Worker du site
+   (build Git) et l'API (script). Le script ne publie plus le site.
+4. Pas encore vérifié en ligne : `GET /api/health` via le Worker du site, inscription test sur `/fr/join`, `docs/recette.md`.
+   Le site et l'API ne sont pas joignables depuis la session (proxy 403) : vérification faite par l'utilisateur dans son navigateur.
 
 ## Décisions et refus à maintenir
 - **Aucun témoignage inventé** (règle du cahier et de CLAUDE.md), même sur demande du client. Les témoignages ne sont publiés
@@ -59,7 +65,7 @@ Non vérifié : le site et l'API n'ont pas encore été testés par l'utilisateu
 
 ## Reste à faire (ordre conseillé)
 1. Vérifier le test en ligne (voir « Points ouverts » 3) et corriger ce qui casse.
-2. Corriger `VITE_SITE_URL` (point ouvert 1), puis mettre à jour la doc de déploiement (point ouvert 2).
+2. ~~`VITE_SITE_URL`~~ et ~~doc de déploiement~~ : faits (points ouverts 2 et 3). Reste : `PUBLIC_SITE_URL` de l'API (point ouvert 1).
 3. Envoyer l'adresse du site au client avec `docs/recette.md` (données de test, pas d'emails réels sans clé Resend).
 4. Plus tard : domaine, Resend vérifié, Cloudflare Access + admin (`docs/deployment.md`), témoignages réels, relecture légale.
 5. Optionnel : découpage du bundle JS (~727 Ko), relancer la suite e2e (`PW_CHROMIUM_PATH=/opt/pw-browsers/chromium-1243/chrome-linux64/chrome npx playwright test --trace off`).
