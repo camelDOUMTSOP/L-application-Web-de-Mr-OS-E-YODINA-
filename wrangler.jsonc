@@ -1,11 +1,11 @@
 {
-  // Worker du site public (test sans domaine). Sert apps/web/dist et relaie /api/* vers l'API.
-  // Déploiement : voir docs/deployment-test.md. API_ORIGIN est fourni au déploiement (--var).
-  "name": "yodina-web",
-  "main": "worker/index.ts",
+  // Worker du site public (test sans domaine), déployé depuis la racine du dépôt.
+  // Sert apps/web/dist et relaie /api/* vers le Worker de l'API (voir apps/web/worker/index.ts).
+  "name": "l-application-web-de-mr-os-e-yodina",
+  "main": "apps/web/worker/index.ts",
   "compatibility_date": "2026-12-01",
   "assets": {
-    "directory": "./dist",
+    "directory": "./apps/web/dist",
     "binding": "ASSETS",
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "404-page",
