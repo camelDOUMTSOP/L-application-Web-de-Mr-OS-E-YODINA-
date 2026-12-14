@@ -56,6 +56,9 @@
     @apply font-display text-navy;
     text-wrap: balance;
   }
+  :where([id]) {
+    scroll-margin-top: 6rem;
+  }
   :focus-visible {
     outline: 3px solid var(--color-sky);
     outline-offset: 2px;
@@ -106,6 +109,13 @@
   background: var(--color-gold);
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .photo-stack img { animation: none; opacity: 0; }
+  .photo-stack img:first-child { opacity: 0.9; }
+  .marquee { overflow-x: auto; mask-image: none; }
+  .marquee-track { animation: none; }
+}
+
 /* Entrée douce du héros (désactivée par prefers-reduced-motion, voir règle globale). */
 @keyframes rise-in {
   from {
@@ -127,38 +137,71 @@
   animation-delay: 0.24s;
 }
 
-@keyframes drift {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-6px);
-  }
+/* ---- Fond photo flouté, en fondu (6 photos : 4 s chacune, cycle de 24 s) ---- */
+.photo-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
 }
-@keyframes halo {
-  0% {
-    transform: scale(0.85);
-    opacity: 0.55;
-  }
-  100% {
-    transform: scale(1.7);
-    opacity: 0;
-  }
+.photo-stack {
+  position: absolute;
+  inset: 0;
 }
-.art-drift {
-  animation: drift 7s ease-in-out infinite;
-  transform-box: fill-box;
-  transform-origin: center;
+.photo-stack img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 30%;
+  filter: blur(5px) saturate(0.9);
+  transform: scale(1.1);
+  opacity: 0;
+  animation: photo-fade 24s linear infinite;
 }
-.art-drift-slow {
-  animation-duration: 10s;
-  animation-delay: -3s;
+@keyframes photo-fade {
+  0% { opacity: 0; }
+  4% { opacity: 0.9; }
+  6%, 12% { opacity: 0.9; }
+  16% { opacity: 0; }
+  100% { opacity: 0; }
 }
-.art-halo {
-  animation: halo 3.6s ease-out infinite;
-  transform-box: fill-box;
-  transform-origin: center;
+/* Voile marine : le texte reste lisible sur toutes les photos. */
+.photo-veil {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgb(11 35 64 / 0.94) 0%, rgb(11 35 64 / 0.7) 42%, rgb(11 35 64 / 0.25) 100%),
+    linear-gradient(180deg, rgb(11 35 64 / 0.1), rgb(11 35 64 / 0.6));
+}
+
+/* Tuiles photo (cartes, membres) : ratio fixe, voile bas pour les légendes. */
+.photo-tile {
+  background: var(--color-navy-900);
+}
+.photo-tile-veil {
+  background: linear-gradient(180deg, transparent 35%, rgb(11 35 64 / 0.85) 100%);
+}
+
+/* Défilement horizontal continu des membres. */
+.marquee {
+  overflow: hidden;
+  padding: 0.5rem 0 1rem;
+  mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+}
+.marquee-track {
+  display: flex;
+  gap: 1.5rem;
+  width: max-content;
+  animation: marquee 48s linear infinite;
+}
+.marquee:hover .marquee-track,
+.marquee:focus-within .marquee-track {
+  animation-play-state: paused;
+}
+@keyframes marquee {
+  to { transform: translateX(-50%); }
 }
 
 /* Carte avec léger soulèvement au survol. */

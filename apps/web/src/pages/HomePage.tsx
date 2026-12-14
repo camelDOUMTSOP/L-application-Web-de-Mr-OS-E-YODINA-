@@ -1,18 +1,16 @@
-import { ArrowRight, Briefcase, Compass, Cpu, GraduationCap, Globe, Laptop, Lightbulb, TrendingUp, Users } from 'lucide-react';
+import { ArrowRight, Check } from 'lucide-react';
 import { PageShell } from '../components/layout/PageShell';
 import { CtaBand } from '../components/sections/CtaBand';
-import { HeroArt } from '../components/sections/HeroArt';
 import { CommunityMembers } from '../components/sections/CommunityMembers';
+import { FounderBand } from '../components/sections/FounderBand';
 import { Testimonials } from '../components/sections/Testimonials';
+import { PhotoBackdrop } from '../components/ui/PhotoBackdrop';
+import { PhotoTile } from '../components/ui/PhotoTile';
 import { ButtonLink } from '../components/ui/Button';
 import { Container } from '../components/ui/Container';
-import { IconBadge } from '../components/ui/IconBadge';
 import { Section, SectionHeading } from '../components/ui/Section';
+import { photoAt } from '../config/photos';
 import { localePath, useDict, useLocale } from '../i18n';
-import { Check } from 'lucide-react';
-
-const whyIcons = [TrendingUp, Lightbulb, Laptop, Users, GraduationCap, Globe];
-const programIcons = [Compass, Briefcase, Cpu];
 
 export function HomePage() {
   const d = useDict();
@@ -21,23 +19,20 @@ export function HomePage() {
 
   return (
     <PageShell>
-      <section className="hero-bg text-white" aria-labelledby="hero-title">
-        <Container className="grid items-center gap-10 py-14 sm:py-20 lg:grid-cols-[1.1fr_0.9fr] lg:gap-6 lg:py-24">
-          <div>
-            <p className="rise-in mb-5 text-xs font-bold uppercase tracking-[0.2em] text-gold">
-              {h.hero.eyebrow}
-            </p>
+      <section className="hero-bg relative overflow-hidden text-white" aria-labelledby="hero-title">
+        <PhotoBackdrop />
+        <Container className="relative py-24 sm:py-32 lg:py-40">
+          <div className="max-w-3xl">
+            <p className="rise-in mb-5 text-xs font-bold uppercase tracking-[0.2em] text-gold">{h.hero.eyebrow}</p>
             <h1
               id="hero-title"
-              className="rise-in rise-in-2 text-[2.35rem] font-semibold uppercase leading-[1.08] tracking-tight text-white sm:text-5xl lg:text-[3.4rem]"
+              className="rise-in rise-in-2 text-[2.35rem] font-semibold uppercase leading-[1.08] tracking-tight text-white sm:text-5xl lg:text-[3.6rem]"
             >
               {h.hero.title}
             </h1>
             <span className="gold-rule mt-6" aria-hidden="true" />
-            <p className="rise-in rise-in-3 mt-6 max-w-xl text-lg leading-relaxed text-white sm:text-xl">
-              {h.hero.lead1}
-            </p>
-            <p className="rise-in rise-in-3 mt-4 max-w-xl leading-relaxed text-white/80">{h.hero.lead2}</p>
+            <p className="rise-in rise-in-3 mt-6 max-w-2xl text-lg leading-relaxed text-white sm:text-xl">{h.hero.lead1}</p>
+            <p className="rise-in rise-in-3 mt-4 max-w-2xl leading-relaxed text-white/85">{h.hero.lead2}</p>
             <div className="rise-in rise-in-3 mt-9 flex flex-wrap gap-4">
               <ButtonLink to={localePath(locale, 'join')} variant="gold" size="lg" className="uppercase tracking-wide">
                 {h.hero.primary}
@@ -45,19 +40,16 @@ export function HomePage() {
               </ButtonLink>
               <a
                 href={`#${h.community.id}`}
-                className="inline-flex min-h-12 items-center justify-center rounded-full border-2 border-white/70 px-7 py-3.5 text-base font-semibold uppercase tracking-wide text-white transition-colors hover:bg-white hover:text-navy"
+                className="inline-flex min-h-12 items-center justify-center rounded-full border-2 border-white/80 px-7 py-3.5 text-base font-semibold uppercase tracking-wide text-white transition-colors hover:bg-white hover:text-navy"
               >
                 {h.hero.secondary}
               </a>
             </div>
             <p className="mt-10 font-display text-xl italic text-gold">{h.hero.slogan}</p>
           </div>
-          <div className="mx-auto w-full max-w-sm sm:max-w-md lg:max-w-none">
-            <HeroArt className="h-auto w-full" />
-          </div>
         </Container>
 
-        <div className="border-t border-white/10 bg-navy-900/40">
+        <div className="relative border-t border-white/15 bg-navy-900/60">
           <Container>
             <ul
               aria-label={h.assurances.label}
@@ -88,55 +80,43 @@ export function HomePage() {
       </Section>
 
       <Section tone="mist" labelledBy="why-title">
-        <SectionHeading
-          id="why-title"
-          eyebrow={h.why.eyebrow}
-          title={h.why.title}
-          lead={h.why.lead}
-          align="center"
-        />
+        <SectionHeading id="why-title" eyebrow={h.why.eyebrow} title={h.why.title} lead={h.why.lead} align="center" />
         <ul className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {h.why.items.map((it, i) => (
             <li
               key={it.title}
-              className="card-lift rounded-[var(--radius-card)] border border-line bg-white p-7 shadow-card"
+              className="group card-lift overflow-hidden rounded-[var(--radius-card)] border border-line bg-white shadow-card"
             >
-              <IconBadge icon={whyIcons[i] ?? Globe} tone={i % 3 === 0 ? 'navy' : i % 3 === 1 ? 'sky' : 'gold'} />
-              <h3 className="mt-5 text-xl font-semibold">{it.title}</h3>
-              <p className="mt-2 leading-relaxed text-ink-soft">{it.text}</p>
+              <PhotoTile src={photoAt(i)} className="aspect-[16/10]" position="50% 22%">
+                <p className="absolute inset-x-0 bottom-0 p-5 font-display text-2xl font-semibold leading-tight text-white">
+                  {it.title}
+                </p>
+              </PhotoTile>
+              <div className="p-6">
+                <p className="leading-relaxed text-ink-soft">{it.text}</p>
+              </div>
             </li>
           ))}
         </ul>
       </Section>
 
       <Section tone="white" labelledBy="programs-title">
-        <SectionHeading
-          id="programs-title"
-          eyebrow={h.programs.eyebrow}
-          title={h.programs.title}
-          lead={h.programs.lead}
-          align="center"
-        />
+        <SectionHeading id="programs-title" eyebrow={h.programs.eyebrow} title={h.programs.title} lead={h.programs.lead} align="center" />
         <ul className="mt-12 grid gap-6 lg:grid-cols-3">
           {h.programs.items.map((p, i) => (
             <li
               key={p.id}
-              className="card-lift group relative flex flex-col overflow-hidden rounded-[var(--radius-card)] border border-line bg-white shadow-card"
+              className="group card-lift relative flex flex-col overflow-hidden rounded-[var(--radius-card)] border border-line bg-white shadow-card"
             >
-              <div className="hero-bg flex items-center justify-between px-7 py-6">
-                <IconBadge icon={programIcons[i] ?? Compass} tone="onDark" />
-                <span className="rounded-full bg-gold px-3 py-1 text-xs font-bold uppercase tracking-wider text-navy-900">
+              <PhotoTile src={photoAt(i + 2)} className="aspect-[16/9]" position="50% 25%">
+                <span className="absolute left-5 top-5 rounded-full bg-gold px-3 py-1 text-xs font-bold uppercase tracking-wider text-navy-900">
                   {d.common.free}
                 </span>
-              </div>
+              </PhotoTile>
               <div className="flex flex-1 flex-col p-7">
                 <h3 className="text-2xl font-semibold">{p.title}</h3>
                 <p className="mt-3 flex-1 leading-relaxed text-ink-soft">{p.text}</p>
-                <ButtonLink
-                  to={`${localePath(locale, 'programs')}#${p.id}`}
-                  variant="outline"
-                  className="mt-6 self-start"
-                >
+                <ButtonLink to={`${localePath(locale, 'programs')}#${p.id}`} variant="outline" className="mt-6 self-start">
                   {d.common.learnMore}
                   <span className="sr-only"> — {p.title}</span>
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -148,6 +128,7 @@ export function HomePage() {
       </Section>
 
       <CommunityMembers />
+      <FounderBand />
       <Testimonials />
 
       <CtaBand id="final-title" title={h.final.title} text={h.final.text} note={h.final.note}>

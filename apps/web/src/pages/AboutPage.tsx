@@ -1,13 +1,12 @@
-import { ArrowRight, BookOpen, Flag, Handshake, HeartHandshake, Lightbulb, ShieldCheck, Target } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { PageShell } from '../components/layout/PageShell';
 import { CtaBand } from '../components/sections/CtaBand';
 import { ButtonLink } from '../components/ui/Button';
-import { IconBadge } from '../components/ui/IconBadge';
+import { PhotoTile } from '../components/ui/PhotoTile';
 import { PageHero } from '../components/ui/PageHero';
 import { Section, SectionHeading } from '../components/ui/Section';
+import { photoAt } from '../config/photos';
 import { localePath, useDict, useLocale } from '../i18n';
-
-const valueIcons = [HeartHandshake, BookOpen, Target, Lightbulb, ShieldCheck, Flag, Handshake];
 
 export function AboutPage() {
   const d = useDict();
@@ -106,11 +105,16 @@ export function AboutPage() {
           {a.values.items.map((v, i) => (
             <li
               key={v.title}
-              className={`card-lift rounded-[var(--radius-card)] border border-line bg-white p-7 shadow-card ${i === a.values.items.length - 1 ? 'sm:col-span-2 lg:col-span-1' : ''}`}
+              className={`group card-lift overflow-hidden rounded-[var(--radius-card)] border border-line bg-white shadow-card ${i === a.values.items.length - 1 ? 'sm:col-span-2 lg:col-span-1' : ''}`}
             >
-              <IconBadge icon={valueIcons[i] ?? Handshake} tone={(['navy', 'sky', 'gold'] as const)[i % 3]} />
-              <h3 className="mt-5 text-xl font-semibold">{v.title}</h3>
-              <p className="mt-2 leading-relaxed text-ink-soft">{v.text}</p>
+              <PhotoTile src={photoAt(i + 1)} className="aspect-[16/10]" position="50% 22%">
+                <p className="absolute inset-x-0 bottom-0 p-5 font-display text-2xl font-semibold leading-tight text-white">
+                  {v.title}
+                </p>
+              </PhotoTile>
+              <div className="p-6">
+                <p className="leading-relaxed text-ink-soft">{v.text}</p>
+              </div>
             </li>
           ))}
         </ul>

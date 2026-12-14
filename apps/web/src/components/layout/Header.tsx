@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router';
 import { Menu, X } from 'lucide-react';
 import { useDict, useLocale, localePath } from '../../i18n';
-import { SITE } from '../../config/site';
 import { buttonClass } from '../ui/Button';
 import { Logo } from '../ui/Logo';
 import { LanguageSwitch } from './LanguageSwitch';
@@ -66,28 +65,6 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/85">
-      <div className="hidden bg-navy-900 text-[0.8rem] text-white/85 md:block">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-6 px-8 py-1.5">
-          <p>{SITE.address}</p>
-          <ul aria-label={d.layout.topbar.label} className="flex items-center gap-5">
-            {SITE.phones.map((p) => (
-              <li key={p.tel}>
-                <a
-                  href={p.whatsapp}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex min-h-8 items-center gap-1.5 font-medium text-white hover:text-gold"
-                >
-                  <span className="text-gold">{d.layout.topbar.whatsapp}</span>
-                  <span className="tabular-nums">{p.display}</span>
-                  <span className="sr-only">{d.layout.contacts.opensNewTab}</span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </div>
-
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-2.5 sm:px-8">
         <Link
           to={localePath(locale)}

@@ -1,15 +1,14 @@
-import { ArrowRight, Briefcase, Compass, Cpu, Gift } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { PageShell } from '../components/layout/PageShell';
 import { CtaBand } from '../components/sections/CtaBand';
 import { ButtonLink } from '../components/ui/Button';
 import { CheckList } from '../components/ui/CheckList';
 import { Container } from '../components/ui/Container';
-import { IconBadge } from '../components/ui/IconBadge';
+import { PhotoTile } from '../components/ui/PhotoTile';
 import { PageHero } from '../components/ui/PageHero';
 import { Section, SectionHeading } from '../components/ui/Section';
+import { photoAt } from '../config/photos';
 import { localePath, useDict, useLocale } from '../i18n';
-
-const icons = [Compass, Briefcase, Cpu];
 
 export function ProgramsPage() {
   const d = useDict();
@@ -21,7 +20,6 @@ export function ProgramsPage() {
 
       <div className="bg-gold-100">
         <Container className="flex items-start gap-4 py-6">
-          <IconBadge icon={Gift} tone="navy" />
           <div>
             <h2 className="font-display text-xl font-semibold text-navy">{p.freeBanner.title}</h2>
             <p className="mt-1 max-w-3xl leading-relaxed text-ink">{p.freeBanner.text}</p>
@@ -40,12 +38,11 @@ export function ProgramsPage() {
             >
               <div className="grid gap-8 lg:grid-cols-[1fr_1.1fr] lg:gap-12">
                 <div>
-                  <div className="flex items-center gap-4">
-                    <IconBadge icon={icons[i] ?? Compass} tone="navy" />
-                    <span className="rounded-full bg-emerald-700 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-white">
+                  <PhotoTile src={photoAt(i)} className="aspect-[16/9] rounded-2xl" position="50% 25%">
+                    <span className="absolute left-4 top-4 rounded-full bg-emerald-700 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-white">
                       {d.common.free}
                     </span>
-                  </div>
+                  </PhotoTile>
                   <h2 id={`${it.id}-title`} className="mt-5 text-3xl font-semibold">
                     {it.title}
                   </h2>

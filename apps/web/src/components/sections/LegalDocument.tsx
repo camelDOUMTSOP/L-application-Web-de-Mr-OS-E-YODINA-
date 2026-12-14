@@ -28,7 +28,7 @@ export function LegalDocumentPage({ doc }: { doc: LegalDoc }) {
   const l = useDict().legal;
   return (
     <PageShell>
-      <PageHero eyebrow={doc.eyebrow} title={doc.title} lead={doc.lead} />
+      <PageHero eyebrow={doc.eyebrow} title={doc.title} lead={doc.lead} plain />
       <div className="bg-gold-100">
         <Container className="py-4">
           <p role="note" className="flex items-start gap-3 font-semibold text-navy-900">

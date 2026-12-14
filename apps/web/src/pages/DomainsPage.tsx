@@ -1,14 +1,13 @@
-import { ArrowRight, BookOpen, Briefcase, Cpu, Flag, HeartHandshake, Sprout } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { PageShell } from '../components/layout/PageShell';
 import { CtaBand } from '../components/sections/CtaBand';
 import { ButtonLink } from '../components/ui/Button';
 import { CheckList } from '../components/ui/CheckList';
 import { Container } from '../components/ui/Container';
-import { IconBadge } from '../components/ui/IconBadge';
+import { PhotoTile } from '../components/ui/PhotoTile';
 import { PageHero } from '../components/ui/PageHero';
+import { photoAt } from '../config/photos';
 import { localePath, useDict, useLocale } from '../i18n';
-
-const icons = [Sprout, Briefcase, Cpu, HeartHandshake, Flag, BookOpen];
 
 export function DomainsPage() {
   const d = useDict();
@@ -49,12 +48,11 @@ export function DomainsPage() {
             >
               <div className="grid lg:grid-cols-[0.9fr_1.1fr]">
                 <div className="hero-bg p-8 text-white sm:p-10">
-                  <div className="flex items-center gap-4">
-                    <IconBadge icon={icons[i] ?? Sprout} tone="onDark" />
-                    <p className="font-display text-5xl font-semibold leading-none text-gold/90" aria-hidden="true">
+                  <PhotoTile src={photoAt(i + 2)} className="-mx-8 -mt-8 mb-7 aspect-[16/8] sm:-mx-10 sm:-mt-10" position="50% 25%">
+                    <p className="absolute bottom-3 right-5 font-display text-5xl font-semibold leading-none text-gold" aria-hidden="true">
                       {String(i + 1).padStart(2, '0')}
                     </p>
-                  </div>
+                  </PhotoTile>
                   <p className="mt-6 text-xs font-bold uppercase tracking-[0.18em] text-gold">
                     {p.objectiveLabel} {i + 1}
                   </p>
