@@ -35,3 +35,22 @@ jobs:
           npm run db:migrate:remote -w @yodina/api
           cd apps/api
           npx wrangler deploy --var "PUBLIC_SITE_URL:$SITE_URL" --var "ADMIN_SITE_URL:$SITE_URL"
+      # Contrôle du site réellement en ligne (le déploiement passe au rouge si le site ou l'API ne répond pas).
+      # Aucune donnée n'est écrite : l'envoi vide doit être refusé par la validation (400), ce qui prouve que
+      # le relais site → API, le contrôle d'origine et l'API fonctionnent.
+      - name: Vérifier le site en ligne
+        run: |
+          for i in 1 2 3 4 5 6; do
+            code=$(curl -s -o health.json -w '%{http_code}' "$SITE_URL/api/health") || code=000
+            [ "$code" = "200" ] && break
+            sleep 10
+          done
+          echo "GET /api/health -> $code : $(cat health.json 2>/dev/null)"
+          [ "$code" = "200" ] || { echo "::error::L'API ne répond pas via le site (HTTP $code)"; exit 1; }
+          code=$(curl -s -o write.json -w '%{http_code}' -X POST "$SITE_URL/api/contact" \
+            -H "Origin: $SITE_URL" -H 'Content-Type: application/json' -d '{}') || code=000
+          echo "POST /api/contact (vide) -> $code : $(cat write.json 2>/dev/null)"
+          [ "$code" = "400" ] || { echo "::error::Le chemin d'écriture du site est cassé (HTTP $code, attendu 400)"; exit 1; }
+          page=$(curl -s -o /dev/null -w '%{http_code}' "$SITE_URL/fr/")
+          echo "GET /fr/ -> $page"
+          [ "$page" = "200" ] || { echo "::error::La page d'accueil ne répond pas (HTTP $page)"; exit 1; }
