@@ -1,67 +1,65 @@
 # Déploiement de TEST (sans nom de domaine)
 
-But : une version à montrer au client, sur les adresses gratuites Cloudflare :
-- site : `https://l-application-web-de-mr-os-e-yodina.<compte>.workers.dev` (Worker `l-application-web-de-mr-os-e-yodina`)
-- API : `https://yodina-api.<compte>.workers.dev` (Worker `yodina-api`), relayée par le site sur `/api/*`.
+Adresses gratuites Cloudflare :
+- site : `https://l-application-web-de-mr-os-e-yodina.lecoindevcamel.workers.dev` (Worker `l-application-web-de-mr-os-e-yodina`)
+- API : Worker `yodina-api`, joint par le site en interne (liaison de service) sur `/api/*`.
 
-Le `<compte>` est le sous-domaine workers.dev du compte (il figure dans `wrangler.jsonc`, racine du dépôt).
-Aucun achat nécessaire. Le déploiement complet (domaine, Access, Resend) reste décrit dans `deployment.md`.
+Le déploiement complet (domaine, Access, Resend) reste décrit dans `deployment.md`.
 
-## Architecture de test
-- **Site** : Worker `l-application-web-de-mr-os-e-yodina` défini par `wrangler.jsonc` **à la racine**. Il sert `apps/web/dist`
-  (pages pré-rendues) et relaie `/api/*` vers l'API (`apps/web/worker/index.ts`). Le navigateur ne voit qu'un seul hôte.
-- **Build Git** : Cloudflare construit et déploie le site à chaque poussée sur la branche de production.
-  Réglages du Worker : branche `claude/eager-planck-hf895n`, commande de build `npm run build`, commande de déploiement `npx wrangler deploy`.
-  Ne pas changer le champ `name` sans changer le Worker dans Cloudflare.
-- **API** : Worker `yodina-api` déployé par `scripts/deploy-test.sh` (ou à la main, voir plus bas).
+## Comment le site se met à jour (automatique)
+**Chaque push sur la branche `claude/eager-planck-hf895n` met le site et l'API en ligne**, via GitHub Actions
+(`.github/workflows/deploy.yml`, workflow « Deploy test ») :
+1. `npm ci` puis `npm run build` (site pré-rendu FR/EN + admin) ;
+2. `npx wrangler deploy` : Worker du site (racine du dépôt, `wrangler.jsonc`) ;
+3. migrations D1 distantes, puis déploiement de l'API avec `PUBLIC_SITE_URL` / `ADMIN_SITE_URL` = adresse du site ;
+4. **vérification du site en ligne** : `/api/health` via le site (200), envoi vide sur `/api/contact` refusé par la
+   validation (400, prouve le relais et le contrôle d'origine sans rien écrire), page `/fr/` (200).
+   Si un contrôle échoue, le workflow passe au rouge.
+
+Relance manuelle : GitHub → *Actions* → *Deploy test* → *Run workflow*.
+
+Secrets GitHub requis (*Settings › Secrets and variables › Actions*), déjà en place :
+- `CLOUDFLARE_ACCOUNT_ID` ;
+- `CLOUDFLARE_API_TOKEN` : jeton Cloudflare avec *Workers : Modifier* et *D1 : Modifier*.
+
+L'identifiant de la base D1 est lu dans le compte à chaque exécution : il n'est jamais écrit dans le dépôt
+(`apps/api/wrangler.jsonc` garde `REPLACE_WITH_D1_DATABASE_ID`).
+
+Pourquoi pas le build Git de Cloudflare ni l'envoi depuis une session Claude : le build Git ne se déclenchait pas
+sur les pushes, et l'envoi des fichiers depuis l'environnement de la session est refusé par son proxy (401).
+
+## Architecture
+- **Site** : `wrangler.jsonc` à la racine. Sert `apps/web/dist` et relaie `/api/*` vers l'API (`apps/web/worker/index.ts`).
+- **Relais par liaison de service** (`services: [{ binding: "API", service: "yodina-api" }]`). Cloudflare refuse
+  qu'un Worker appelle un autre Worker du même compte par son adresse `workers.dev` (erreur 1042) : c'est ce qui faisait
+  échouer l'inscription et le contact avec le message « Un problème est survenu ». La liaison passe en interne et
+  conserve les en-têtes (`Origin`, `CF-Connecting-IP`). `API_ORIGIN` n'est qu'un repli hors Cloudflare.
+- **Contrôle d'origine** : l'API refuse toute écriture dont l'`Origin` n'est pas `PUBLIC_SITE_URL` ou `ADMIN_SITE_URL`
+  (`apps/api/src/middleware/security.ts`) ; le workflow fixe ces deux valeurs à l'adresse du site.
 
 ## Ce qui fonctionne / ne fonctionne pas dans cette version de test
 | Élément | État |
 |---|---|
-| Site FR/EN, formulaires d'inscription et de contact, base D1 | ✅ fonctionne (à recetter, voir `recette.md`) |
-| Anti-robot Turnstile | ✅ clés de test de Cloudflare par défaut, ou vos propres clés |
-| Emails (confirmation, double opt-in) | ⚠️ envoyés seulement si une clé Resend est fournie ; sans domaine vérifié, Resend ne livre qu'à l'adresse du compte Resend. Sans clé : l'inscription fonctionne, les emails restent en file d'attente |
-| Administration (`apps/admin`) | ❌ non incluse : elle exige Cloudflare Access (voir `deployment.md` §7) |
-| Limitation de débit | ⚠️ partagée entre tous les visiteurs (le relais masque l'IP) : sans importance pour un test |
+| Site FR/EN, inscription, contact, base D1 | ✅ (vérifié à chaque déploiement) |
+| Anti-robot Turnstile | ⚠️ clés de TEST : le widget affiche « À des fins de test uniquement ». Vraies clés à créer pour la mise en ligne |
+| Emails (confirmation, double opt-in) | ⚠️ pas de clé Resend : les inscriptions sont enregistrées, les emails restent en file d'attente |
+| Administration (`apps/admin`) | ❌ pas encore en ligne : elle exige Cloudflare Access (voir `deployment.md` §7) |
+| Limitation de débit | ✅ par IP (en-tête `CF-Connecting-IP` transmis par la liaison) |
 
-## Variables de build (site)
-- `VITE_SITE_URL` : par défaut, `package.json` (script `build`) fixe l'adresse du site de test. Pour un autre domaine, définir
-  la variable `VITE_SITE_URL` dans les réglages de build du Worker : elle remplace la valeur par défaut.
-- `VITE_TURNSTILE_SITE_KEY` (facultatif) : clé de site Turnstile ; sans elle, la clé de test Cloudflare est utilisée.
-
-## Une seule fois : préparer l'API
-1. Compte Cloudflare ouvert (gratuit). Noter l'**Account ID** (*Workers & Pages* → *Overview*).
-2. Jeton d'API : *My Profile* → *API Tokens* → *Create Token* → modèle *Edit Cloudflare Workers*, plus les permissions
-   *Account › D1 › Edit*. Copier le jeton (il ne s'affiche qu'une fois). Le révoquer quand les tests sont finis.
-3. Ordinateur avec Node 22 et le dépôt (`git clone`, puis `npm ci`).
-
-## Déployer l'API
-```bash
-export CLOUDFLARE_API_TOKEN=<le jeton>
-export CLOUDFLARE_ACCOUNT_ID=<l'identifiant du compte>
-# facultatif : export RESEND_API_KEY=<clé Resend>
-# facultatif : export TURNSTILE_SECRET_KEY=<secret>
-./scripts/deploy-test.sh
-```
-Le script : crée la base D1 et applique les migrations, pose les secrets (`APP_SECRET` généré une seule fois),
-déploie l'API avec `PUBLIC_SITE_URL` et `ADMIN_SITE_URL` = adresse du site de test, puis appelle `/api/health`.
-Il modifie `apps/api/wrangler.jsonc` pour l'identifiant de base : **ne jamais committer ce changement** (dépôt public).
-
-Pour l'API sans script : éditer les variables du Worker `yodina-api` dans le tableau de bord (*Workers & Pages* →
-`yodina-api` → *Settings* → *Variables*), en mettant `PUBLIC_SITE_URL` et `ADMIN_SITE_URL` à l'adresse du site.
-Un déploiement ultérieur par `wrangler deploy` réécrit ces variables : garder le script à jour.
-
-## Pourquoi `PUBLIC_SITE_URL` doit être l'adresse du site
-L'API refuse toute écriture (inscription, contact) dont l'en-tête `Origin` n'est pas `PUBLIC_SITE_URL` ou `ADMIN_SITE_URL`
-(`apps/api/src/middleware/security.ts`) : avec une autre valeur, le formulaire renvoie `403 bad_origin`.
-Cette valeur sert aussi à construire les liens des emails de confirmation.
-
-## Vérifier
-1. `curl https://<site>/api/health` → `{"ok":true}` (le site relaie vers l'API).
-2. Ouvrir le site, faire une inscription test sur `/fr/join`, vérifier l'écran de confirmation avec le code membre.
+## Vérifier à la main
+1. `https://<site>/api/health` → `{"ok":true}`.
+2. Inscription test sur `/fr/join` → page de confirmation avec un code `YOD-XXXXXXXX`.
 3. Dérouler `docs/recette.md` (FR/EN, mobile, contact).
 
+## Tester localement le site et l'API ensemble
+```bash
+cp apps/api/.dev.vars.example apps/api/.dev.vars   # puis PUBLIC_SITE_URL=http://localhost:8799
+npm run db:migrate:local
+npm run build -w @yodina/web
+npx wrangler dev -c wrangler.jsonc -c apps/api/wrangler.jsonc --port 8799 --persist-to apps/api/.wrangler/state
+```
+
 ## Envoyer au client
-L'adresse du site de test + la liste de `docs/recette.md`. Préciser : version de test, données de test
-(supprimables : *Cloudflare › D1 › yodina › Console*, ou en nous le demandant), pas d'emails réels sans clé Resend.
-Les inscriptions de test contiennent de vraies données personnelles si le client entre les siennes : ne pas partager l'adresse largement.
+L'adresse du site + `docs/recette.md`. Préciser : version de test, données de test (supprimables dans
+*Cloudflare › D1 › yodina › Console*), pas d'emails réels sans clé Resend. Ne pas partager l'adresse largement :
+les inscriptions de test peuvent contenir de vraies données personnelles.

@@ -1,7 +1,7 @@
 # État du projet — point de reprise (à lire en premier dans une nouvelle session)
 
-Branche de travail : `claude/blissful-cori-s0x2d5`, poussée aussi sur `claude/eager-planck-hf895n` (branche par défaut du dépôt,
-c'est elle que suit le déploiement Git de Cloudflare). Rien n'est fusionné dans `main` (la branche n'existe pas).
+Branche de travail : `claude/blissful-cori-s0x2d5`, poussée aussi sur `claude/eager-planck-hf895n` (branche par défaut du dépôt :
+**tout push sur elle déclenche la mise en ligne automatique par GitHub Actions**). Rien n'est fusionné dans `main` (la branche n'existe pas).
 Règles permanentes : `CLAUDE.md`. Utilisateur : francophone, communiquer en français, comptes rendus clairs, agir seul autant que possible.
 Dépôt **public** : ne jamais committer d'identifiant de base D1, de jeton ni de secret.
 
@@ -12,44 +12,31 @@ export CSV, logo n°3 intégré (`design/logos`, `python3 design/logos/process.p
 Vérifié en local : typecheck, lint, 26 tests API, 6 tests partagés, 51 tests Playwright (avant les derniers ajouts : logo/fondateur/membres,
 suite e2e non relancée depuis).
 
-## Déploiement de TEST — état au 14/12/2026
-Ce qui est en ligne (compte Cloudflare de l'utilisateur) :
-- **Base D1** `yodina` créée, migrations 0001 et 0002 appliquées (identifiant : voir le tableau de bord Cloudflare, *Stockage et bases de données › D1*).
-  Ne pas committer son identifiant : `apps/api/wrangler.jsonc` garde `REPLACE_WITH_D1_DATABASE_ID` dans le dépôt.
-- **Worker API** `yodina-api` déployé, secrets `APP_SECRET` et `TURNSTILE_SECRET_KEY` (clé de test Cloudflare) posés.
-  Adresse : `https://yodina-api.<compte>.workers.dev` (le sous-domaine du compte est dans `wrangler.jsonc`, racine du dépôt).
-- **Site** : Worker `l-application-web-de-mr-os-e-yodina` (assets pré-rendus de `apps/web/dist` + relais `/api/*` vers l'API,
-  code dans `apps/web/worker/index.ts`). Déployé par le build Git de Cloudflare à partir de la branche `claude/eager-planck-hf895n`.
-  Dernière version déployée : commit `27b1f6b`, version Worker `11d7f59b`. Adresse : `https://l-application-web-de-mr-os-e-yodina.<compte>.workers.dev`.
-- Projet Pages `yodina-web` : **supprimé** (il était vide ; Cloudflare ne permet pas de passer un projet « envoi direct » en mode Git).
+## Déploiement de TEST — état au 14/12/2026 (détails : `docs/deployment-test.md`)
+- **Mise en ligne automatique** : workflow GitHub « Deploy test » (`.github/workflows/deploy.yml`) à chaque push sur
+  `claude/eager-planck-hf895n` : build, Worker du site, migrations D1, API (`PUBLIC_SITE_URL`/`ADMIN_SITE_URL` = site de test),
+  puis **vérification du site en ligne** (santé, chemin d'écriture, page d'accueil) : le workflow passe au rouge si ça casse.
+  Secrets GitHub `CLOUDFLARE_API_TOKEN` (Workers + D1 : Modifier) et `CLOUDFLARE_ACCOUNT_ID` posés par l'utilisateur.
+  Le build Git de Cloudflare ne se déclenchait pas sur les pushes : ne plus compter dessus.
+- **Site** : Worker `l-application-web-de-mr-os-e-yodina`, `https://l-application-web-de-mr-os-e-yodina.lecoindevcamel.workers.dev`.
+  Relais `/api/*` par **liaison de service** vers `yodina-api` (un appel workers.dev → workers.dev entre Workers du même compte est
+  refusé par Cloudflare, erreur 1042 : c'était la cause de l'échec de l'inscription et du contact).
+- **API** : Worker `yodina-api`. Secrets `APP_SECRET` et `TURNSTILE_SECRET_KEY` (= clé de TEST `1x0000000000000000000000000000000AA`).
+- **Base D1** `yodina` : migrations 0001 et 0002 appliquées. Ne jamais committer son identifiant (`REPLACE_WITH_D1_DATABASE_ID` reste).
+- Projet Pages `yodina-web` : supprimé.
 
-Non vérifié : le site et l'API n'ont pas encore été testés par l'utilisateur ni par la session (voir « Limites de l'environnement »).
+### Limites de l'environnement des sessions Claude (à connaître)
+- La session ne peut pas joindre `*.workers.dev` (proxy 403) : le site se vérifie par l'étape du workflow, ou dans le navigateur de l'utilisateur.
+- L'envoi des fichiers d'un Worker depuis la session échoue (401, proxy) : ne pas déployer depuis la session, pousser sur la branche.
+- Le jeton API Cloudflare de la session permet des lectures (Workers, D1) ; pas les journaux (Observability : Forbidden).
+- Les écritures en production depuis la session (secrets, déploiement) demandent une autorisation explicite de l'utilisateur.
 
-### Configuration du build Git (réglages du Worker, côté tableau de bord)
-- Branche de production : `claude/eager-planck-hf895n`.
-- Commande de build : `npm run build` (racine). Commande de déploiement : `npx wrangler deploy` (racine).
-- `wrangler.jsonc` est à la **racine du dépôt** : il est trouvé automatiquement par ces deux commandes. Ne pas remettre
-  `-c apps/web/wrangler.jsonc` (le fichier a été déplacé) et ne pas changer le champ `name` sans changer le Worker dans Cloudflare.
-- Le secret/variable `API_ORIGIN` est dans `wrangler.jsonc` (`vars`), donc rien à saisir dans le tableau de bord.
-
-### Limites de l'environnement de la session (à connaître)
-- La session ne peut pas joindre `*.workers.dev` ni `*.pages.dev` (refus 403 du proxy) : impossible d'y tester le site.
-- Le téléversement direct des fichiers (Pages ou assets Workers, depuis la session) échoue en 401/403 : le proxy remplace le jeton
-  d'envoi. Ne pas essayer de contourner ce proxy. Pour déployer, passer par le build Git de Cloudflare (poussée sur la branche).
-- Le jeton API Cloudflare est enregistré dans l'environnement de la session (formulaire sécurisé). À révoquer quand les tests sont finis.
-
-### Points ouverts sur le test
-1. **Bloquant pour l'inscription** : l'API refuse les écritures dont l'origine n'est pas `PUBLIC_SITE_URL` (`403 bad_origin`).
-   Le Worker `yodina-api` a été déployé avec une adresse `*.pages.dev` ou `yodina.example` (valeur exacte à vérifier) : il faut mettre
-   `PUBLIC_SITE_URL` et `ADMIN_SITE_URL` à `https://l-application-web-de-mr-os-e-yodina.lecoindevcamel.workers.dev`.
-   Le session ne peut pas redéployer l'API (téléversement refusé) : action dans le tableau de bord (*Workers & Pages* → `yodina-api`
-   → *Settings* → *Variables*), ou `scripts/deploy-test.sh` depuis un ordinateur. Détails : `docs/deployment-test.md`.
-2. ~~`VITE_SITE_URL` non défini~~ — **traité** : `package.json` (script `build`) fixe la valeur du site de test par défaut ; une variable
-   `VITE_SITE_URL` définie dans Cloudflare la remplace. Vérifié : canoniques et sitemap pointent vers le site de test.
-3. ~~Doc de déploiement Pages~~ — **traitée** : `docs/deployment-test.md` et `scripts/deploy-test.sh` décrivent le Worker du site
-   (build Git) et l'API (script). Le script ne publie plus le site.
-4. Pas encore vérifié en ligne : `GET /api/health` via le Worker du site, inscription test sur `/fr/join`, `docs/recette.md`.
-   Le site et l'API ne sont pas joignables depuis la session (proxy 403) : vérification faite par l'utilisateur dans son navigateur.
+### Points ouverts
+1. À confirmer par l'utilisateur dans son navigateur : inscription test sur `/fr/join` (code `YOD-…` attendu).
+2. Turnstile : clés de test (le widget affiche « À des fins de test uniquement »). Créer un widget Turnstile réel avant la mise en ligne
+   publique, puis secret `VITE_TURNSTILE_SITE_KEY` (build) et `TURNSTILE_SECRET_KEY` (API).
+3. Photos : 13 images fournies par l'utilisateur (Google, ~700 px). Droits non vérifiés ; 2 écartées pour filigrane, 1 détourage.
+   À remplacer par des photos libres de droits ou des photos réelles des activités (cahier §16).
 
 ## Décisions et refus à maintenir
 - **Aucun témoignage inventé** (règle du cahier et de CLAUDE.md), même sur demande du client. Les témoignages ne sont publiés
@@ -63,9 +50,11 @@ Non vérifié : le site et l'API n'ont pas encore été testés par l'utilisateu
 - Git : pousser seulement sur `claude/blissful-cori-s0x2d5` et `claude/eager-planck-hf895n` (autorisé par l'utilisateur pour le build).
   Pas de force-push. Ne pas créer de PR sans demande explicite.
 
-## Reste à faire (ordre conseillé)
-1. Vérifier le test en ligne (voir « Points ouverts » 3) et corriger ce qui casse.
-2. ~~`VITE_SITE_URL`~~ et ~~doc de déploiement~~ : faits (points ouverts 2 et 3). Reste : `PUBLIC_SITE_URL` de l'API (point ouvert 1).
-3. Envoyer l'adresse du site au client avec `docs/recette.md` (données de test, pas d'emails réels sans clé Resend).
-4. Plus tard : domaine, Resend vérifié, Cloudflare Access + admin (`docs/deployment.md`), témoignages réels, relecture légale.
-5. Optionnel : découpage du bundle JS (~727 Ko), relancer la suite e2e (`PW_CHROMIUM_PATH=/opt/pw-browsers/chromium-1243/chrome-linux64/chrome npx playwright test --trace off`).
+## Reste à faire (ordre conseillé) — voir le bilan par rapport au cahier des charges dans la conversation du 14/12
+1. Recette du site de test avec le client (`docs/recette.md`), contrôle mobile visuel.
+2. Administration en ligne : déployer `apps/admin` et la protéger par Cloudflare Access (possible sur workers.dev avant le domaine),
+   puis créer le premier administrateur (`docs/deployment.md` §7-8).
+3. Domaine (yodina.org/.com/.net) : achat par le client, puis routes, Resend vérifié (emails de confirmation réels),
+   adresses contact@/support@/administration@, vraies clés Turnstile.
+4. Contenus : témoignages réels avec accord, photos réelles, relecture juridique des pages légales, logo SVG.
+5. Optionnel : découpage du bundle JS (~727 Ko), audit Lighthouse.
