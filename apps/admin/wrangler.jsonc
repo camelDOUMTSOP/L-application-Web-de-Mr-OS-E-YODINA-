@@ -9,9 +9,9 @@
     "binding": "ASSETS",
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "single-page-application",
-    "run_worker_first": ["/api/*"]
+    "run_worker_first": ["/api/*"],
   },
   // Relais par liaison de service vers le Worker de l'API (même mécanisme que le site public).
   "services": [{ "binding": "API", "service": "yodina-api" }],
-  "observability": { "enabled": true }
+  "observability": { "enabled": true },
 }
