@@ -14,6 +14,7 @@ env:
   CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
   CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
   SITE_URL: https://l-application-web-de-mr-os-e-yodina.lecoindevcamel.workers.dev
+  ADMIN_URL: https://yodina-admin.lecoindevcamel.workers.dev
 jobs:
   deploy:
     runs-on: ubuntu-latest
@@ -34,7 +35,9 @@ jobs:
           sed -i "s/REPLACE_WITH_D1_DATABASE_ID/$D1_ID/" apps/api/wrangler.jsonc
           npm run db:migrate:remote -w @yodina/api
           cd apps/api
-          npx wrangler deploy --var "PUBLIC_SITE_URL:$SITE_URL" --var "ADMIN_SITE_URL:$SITE_URL"
+          npx wrangler deploy --var "PUBLIC_SITE_URL:$SITE_URL" --var "ADMIN_SITE_URL:$ADMIN_URL"
+      - name: Mettre en ligne l'administration (protégée par Cloudflare Access)
+        run: cd apps/admin && npx wrangler deploy
       # Contrôle du site réellement en ligne (le déploiement passe au rouge si le site ou l'API ne répond pas).
       # Aucune donnée n'est écrite : l'envoi vide doit être refusé par la validation (400), ce qui prouve que
       # le relais site → API, le contrôle d'origine et l'API fonctionnent.
