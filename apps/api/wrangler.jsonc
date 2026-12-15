@@ -29,8 +29,8 @@
     "ENVIRONMENT": "production",
     "PUBLIC_SITE_URL": "https://yodina.example",
     "ADMIN_SITE_URL": "https://admin.yodina.example",
-    "CF_ACCESS_TEAM_DOMAIN": "REPLACE_WITH_TEAM.cloudflareaccess.com",
-    "CF_ACCESS_AUD": "REPLACE_WITH_ACCESS_APPLICATION_AUD_TAG",
+    "CF_ACCESS_TEAM_DOMAIN": "autumn-cake-6508.cloudflareaccess.com",
+    "CF_ACCESS_AUD": "321ecf646ba8d2cd0a03852d8c89f9c073b0d6b00a8520943ea0bf3b38961ae1",
     "EMAIL_FROM": "YODINA <noreply@yodina.example>",
     "EMAIL_REPLY_TO": "contact@yodina.example",
     "CONTACT_NOTIFY_EMAIL": "administration@yodina.example"
