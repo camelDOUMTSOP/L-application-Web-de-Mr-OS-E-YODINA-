@@ -1,0 +1,45 @@
+# Ajoute ou réactive un administrateur dans la base (manuel uniquement).
+# Lancement : Actions › « Ajouter un administrateur » › Run workflow, avec l'adresse e-mail et le rôle.
+# L'adresse n'est jamais écrite dans le dépôt : elle n'existe que dans l'exécution.
+name: Ajouter un administrateur
+on:
+  workflow_dispatch:
+    inputs:
+      email:
+        description: "Adresse e-mail de l'administrateur"
+        required: true
+        type: string
+      role:
+        description: "Rôle"
+        required: true
+        default: owner
+        type: choice
+        options: [owner, manager, viewer]
+jobs:
+  add:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      ADMIN_EMAIL: ${{ inputs.email }}
+      ADMIN_ROLE: ${{ inputs.role }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Vérifier les données saisies
+        run: |
+          email=$(echo "$ADMIN_EMAIL" | tr 'A-Z' 'a-z' | xargs)
+          echo "$email" | grep -Eq '^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$' || { echo "::error::Adresse e-mail invalide"; exit 1; }
+          echo "ADMIN_EMAIL=$email" >> "$GITHUB_ENV"
+      - name: Enregistrer l'administrateur
+        run: |
+          D1_ID=$(curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+            "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/d1/database?name=yodina" \
+            | python3 -c 'import sys,json; print(json.load(sys.stdin)["result"][0]["uuid"])')
+          sed -i "s/REPLACE_WITH_D1_DATABASE_ID/$D1_ID/" apps/api/wrangler.jsonc
+          cd apps/api
+          npx wrangler d1 execute yodina --remote --config wrangler.jsonc --command \
+            "INSERT INTO admin_users (id,email,display_name,role,is_active,created_at,updated_at) VALUES (lower(hex(randomblob(16))),'$ADMIN_EMAIL','Administrateur','$ADMIN_ROLE',1,strftime('%Y-%m-%dT%H:%M:%fZ','now'),strftime('%Y-%m-%dT%H:%M:%fZ','now')) ON CONFLICT(email) DO UPDATE SET is_active=1, role='$ADMIN_ROLE', updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now');"
+          echo "Administrateur enregistré (rôle : $ADMIN_ROLE)."
