@@ -15,6 +15,7 @@ env:
   CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
   SITE_URL: https://l-application-web-de-mr-os-e-yodina.lecoindevcamel.workers.dev
   ADMIN_URL: https://yodina-admin.lecoindevcamel.workers.dev
+  TURNSTILE_SECRET_KEY: ${{ secrets.TURNSTILE_SECRET_KEY }}
 jobs:
   deploy:
     runs-on: ubuntu-latest
@@ -35,6 +36,11 @@ jobs:
           sed -i "s/REPLACE_WITH_D1_DATABASE_ID/$D1_ID/" apps/api/wrangler.jsonc
           npm run db:migrate:remote -w @yodina/api
           cd apps/api
+          # Clé secrète Turnstile : enregistrée seulement si le secret GitHub existe (jamais écrite dans le dépôt).
+          if [ -n "$TURNSTILE_SECRET_KEY" ]; then
+            printf '%s' "$TURNSTILE_SECRET_KEY" | npx wrangler secret put TURNSTILE_SECRET_KEY >/dev/null
+            echo "Clé Turnstile enregistrée."
+          fi
           npx wrangler deploy --var "PUBLIC_SITE_URL:$SITE_URL" --var "ADMIN_SITE_URL:$ADMIN_URL"
       - name: Mettre en ligne l'administration (protégée par Cloudflare Access)
         run: |
