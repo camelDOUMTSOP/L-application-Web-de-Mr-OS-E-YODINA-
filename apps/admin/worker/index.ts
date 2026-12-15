@@ -10,7 +10,7 @@ interface Fetcher {
   fetch(request: Request): Promise<Response>;
 }
 interface Env {
-  ASSETS: Fetcher;
+  ASSETS?: Fetcher;
   API?: Fetcher;
   API_ORIGIN?: string;
 }
@@ -27,6 +27,8 @@ export default {
       const target = new URL(url.pathname + url.search, env.API_ORIGIN);
       return fetch(new Request(target.toString(), request));
     }
+    if (!env.ASSETS)
+      return new Response('Administration en cours de mise en ligne.', { status: 503 });
     return env.ASSETS.fetch(request);
   },
 };

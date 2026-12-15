@@ -1,0 +1,9 @@
+{
+  // Première mise en ligne du Worker « yodina-admin » sans fichiers statiques : Cloudflare refuse de créer
+  // un Worker avec assets directement. Cette configuration crée le Worker, puis wrangler.jsonc ajoute les fichiers.
+  "name": "yodina-admin",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-01",
+  "services": [{ "binding": "API", "service": "yodina-api" }],
+  "observability": { "enabled": true },
+}

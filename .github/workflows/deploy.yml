@@ -37,7 +37,10 @@ jobs:
           cd apps/api
           npx wrangler deploy --var "PUBLIC_SITE_URL:$SITE_URL" --var "ADMIN_SITE_URL:$ADMIN_URL"
       - name: Mettre en ligne l'administration (protégée par Cloudflare Access)
-        run: cd apps/admin && npx wrangler deploy
+        run: |
+          cd apps/admin
+          npx wrangler deploy --config wrangler.bootstrap.jsonc
+          npx wrangler deploy
       # Contrôle du site réellement en ligne (le déploiement passe au rouge si le site ou l'API ne répond pas).
       # Aucune donnée n'est écrite : l'envoi vide doit être refusé par la validation (400), ce qui prouve que
       # le relais site → API, le contrôle d'origine et l'API fonctionnent.
