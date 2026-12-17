@@ -14,7 +14,10 @@ export function PhotoBackdrop({ photos = COMMUNITY_PHOTOS }: { photos?: string[]
             key={src}
             src={src}
             alt=""
-            loading="eager"
+            // Seule la photo affichée au chargement est prioritaire (elle est l'élément LCP) ;
+            // les autres se chargent en différé pour ne pas concurrencer le contenu sur mobile.
+            loading={i === 0 ? 'eager' : 'lazy'}
+            fetchPriority={i === 0 ? 'high' : 'low'}
             decoding="async"
             // Photo i visible de 6i à 6i+6 s ; décalage de 3 s : la 1re photo est déjà affichée au chargement.
             style={{ animationDelay: `${i * 6 - 39}s` }}
