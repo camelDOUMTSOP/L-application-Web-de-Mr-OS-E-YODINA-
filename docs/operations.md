@@ -19,6 +19,7 @@
 - Logs Worker : tableau de bord Cloudflare (`observability` activé) — les logs ne contiennent pas de données personnelles.
 - Emails bloqués : `SELECT type, status, attempts, last_error FROM email_outbox WHERE status <> 'sent';`
 - Dépendances : `npm audit` et mise à jour mensuelle ; la CI exécute typecheck, lint, tests, build, e2e.
-- Ajouter un administrateur :
-  `npx wrangler d1 execute yodina --remote --command "INSERT INTO admin_users (id,email,display_name,role,is_active,created_at,updated_at) VALUES (lower(hex(randomblob(16))),'nom@exemple.org','Nom','manager',1,strftime('%Y-%m-%dT%H:%M:%fZ','now'),strftime('%Y-%m-%dT%H:%M:%fZ','now'));"`
-  **et** l'ajouter à la politique Cloudflare Access.
+- Ajouter un administrateur : GitHub → *Actions* → **Ajouter un administrateur** → *Run workflow* (adresse e-mail, rôle).
+  L'adresse n'est pas écrite dans le dépôt. **Ensuite**, l'ajouter à la politique Cloudflare Access « Administrateurs YODINA »
+  (Zero Trust → Stratégies), sinon elle ne pourra pas se connecter.
+- Retirer un administrateur : le désactiver (`is_active = 0`) et le retirer de la politique Access.

@@ -21,7 +21,8 @@ suite e2e non relancée depuis).
 - **Site** : Worker `l-application-web-de-mr-os-e-yodina`, `https://l-application-web-de-mr-os-e-yodina.lecoindevcamel.workers.dev`.
   Relais `/api/*` par **liaison de service** vers `yodina-api` (un appel workers.dev → workers.dev entre Workers du même compte est
   refusé par Cloudflare, erreur 1042 : c'était la cause de l'échec de l'inscription et du contact).
-- **API** : Worker `yodina-api`. Secrets `APP_SECRET` et `TURNSTILE_SECRET_KEY` (= clé de TEST `1x0000000000000000000000000000000AA`).
+- **API** : Worker `yodina-api`. Secrets `APP_SECRET` et `TURNSTILE_SECRET_KEY` (vraie clé, enregistrée par le workflow depuis le secret GitHub).
+- **Administration** : Worker `yodina-admin`, `https://yodina-admin.lecoindevcamel.workers.dev`, protégé par Cloudflare Access (équipe `autumn-cake-6508`, politique « Administrateurs YODINA », AUD dans `apps/api/wrangler.jsonc`).
 - **Base D1** `yodina` : migrations 0001 et 0002 appliquées. Ne jamais committer son identifiant (`REPLACE_WITH_D1_DATABASE_ID` reste).
 - Projet Pages `yodina-web` : supprimé.
 
@@ -32,11 +33,10 @@ suite e2e non relancée depuis).
 - Les écritures en production depuis la session (secrets, déploiement) demandent une autorisation explicite de l'utilisateur.
 
 ### Points ouverts
-1. À confirmer par l'utilisateur dans son navigateur : inscription test sur `/fr/join` (code `YOD-…` attendu).
-2. Turnstile : clés de test (le widget affiche « À des fins de test uniquement »). Créer un widget Turnstile réel avant la mise en ligne
-   publique, puis secret `VITE_TURNSTILE_SITE_KEY` (build) et `TURNSTILE_SECRET_KEY` (API).
-3. Photos : 13 images fournies par l'utilisateur (Google, ~700 px). Droits non vérifiés ; 2 écartées pour filigrane, 1 détourage.
+1. À confirmer par l'utilisateur dans son navigateur : inscription test sur `/fr/join` (page de confirmation attendue).
+2. Photos : 13 images fournies par l'utilisateur (Google, ~700 px). Droits non vérifiés ; 2 écartées pour filigrane, 1 détourage.
    À remplacer par des photos libres de droits ou des photos réelles des activités (cahier §16).
+3. Domaine (yodina.org/.com/.net) et e-mails professionnels : non faits (décision du client, appel à venir).
 
 ## Décisions et refus à maintenir
 - **Aucun témoignage inventé** (règle du cahier et de CLAUDE.md), même sur demande du client. Les témoignages ne sont publiés
@@ -50,11 +50,13 @@ suite e2e non relancée depuis).
 - Git : pousser seulement sur `claude/blissful-cori-s0x2d5` et `claude/eager-planck-hf895n` (autorisé par l'utilisateur pour le build).
   Pas de force-push. Ne pas créer de PR sans demande explicite.
 
-## Reste à faire (ordre conseillé) — voir le bilan par rapport au cahier des charges dans la conversation du 14/12
-1. Recette du site de test avec le client (`docs/recette.md`), contrôle mobile visuel.
-2. Administration en ligne : déployer `apps/admin` et la protéger par Cloudflare Access (possible sur workers.dev avant le domaine),
-   puis créer le premier administrateur (`docs/deployment.md` §7-8).
-3. Domaine (yodina.org/.com/.net) : achat par le client, puis routes, Resend vérifié (emails de confirmation réels),
-   adresses contact@/support@/administration@, vraies clés Turnstile.
-4. Contenus : témoignages réels avec accord, photos réelles, relecture juridique des pages légales, logo SVG.
-5. Optionnel : découpage du bundle JS (~727 Ko), audit Lighthouse.
+## Reste à faire
+Phase 1 (côté technique, faits) : site FR/EN, inscription, doublons, contact, administration protégée (Access), anti-robot réel,
+tableau de bord, en-têtes de sécurité, recette (`docs/recette.md`).
+
+En attente du client (appel prévu) : nom et slogan, numéro WhatsApp à retirer (+242 ou +243), témoignages (retrait ou emplacements
+réservés), sauvegarde intermédiaire de l'inscription, vidéo d'accueil, extension du domaine, achat du domaine et configuration des e-mails.
+
+Phase 2 (paiement) : bloquée tant que YODINA n'a pas de structure juridique ni de compte bancaire (cahier §7.3 : ne pas annoncer un
+opérateur compatible avant d'avoir vérifié la réception des paiements).
+Phase 3 (espace membre, formations, représentants) : après la phase 2, selon le cahier §17.
