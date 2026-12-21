@@ -10,6 +10,11 @@ export const home = {
     secondary: 'Découvrir notre communauté',
     slogan: 'Your Dream In Action',
   },
+  video: {
+    label: 'Vidéo de présentation de YODINA',
+    play: 'Voir la vidéo',
+    duration: 'Moins d’une minute, avec le son',
+  },
   assurances: {
     label: 'Nos engagements',
     items: [

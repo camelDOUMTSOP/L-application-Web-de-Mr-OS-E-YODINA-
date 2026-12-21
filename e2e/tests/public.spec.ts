@@ -107,6 +107,27 @@ test.describe('Contact', () => {
   });
 });
 
+test.describe('Vidéo de présentation', () => {
+  test('ne se télécharge qu’au clic, puis se lance avec les commandes', async ({ page }) => {
+    const requested: string[] = [];
+    page.on('request', (r) => { if (r.url().endsWith('.mp4')) requested.push(r.url()); });
+    await page.goto('/fr/');
+    const video = page.getByTestId('presentation-video');
+    await expect(video).toBeVisible();
+    await page.waitForLoadState('networkidle');
+    expect(requested).toHaveLength(0);
+    await page.getByRole('button', { name: /Voir la vidéo/ }).click();
+    await expect(video).toHaveAttribute('controls', '');
+    await expect.poll(() => requested.length).toBeGreaterThan(0);
+  });
+
+  test('sous-titres anglais activés sur la version anglaise', async ({ request }) => {
+    const html = await (await request.get('/en/')).text();
+    expect(html).toMatch(/<track[^>]*presentation\.en\.vtt[^>]*default/);
+    expect(await (await request.get('/video/presentation.en.vtt')).text()).toContain('WEBVTT');
+  });
+});
+
 test.describe('SEO et pages (HTML pré-rendu, sans JavaScript)', () => {
   test('accueil FR/EN pré-rendu avec balises SEO', async ({ request }) => {
     for (const lang of ['fr', 'en']) {

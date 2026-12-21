@@ -6,6 +6,7 @@ import { FounderBand } from '../components/sections/FounderBand';
 import { Testimonials } from '../components/sections/Testimonials';
 import { PhotoBackdrop } from '../components/ui/PhotoBackdrop';
 import { PhotoTile } from '../components/ui/PhotoTile';
+import { PresentationVideo } from '../components/ui/PresentationVideo';
 import { TypeText } from '../components/ui/TypeText';
 import { ButtonLink } from '../components/ui/Button';
 import { Container } from '../components/ui/Container';
@@ -22,31 +23,50 @@ export function HomePage() {
     <PageShell>
       <section className="hero-bg relative overflow-hidden text-white" aria-labelledby="hero-title">
         <PhotoBackdrop />
-        <Container className="relative py-24 sm:py-32 lg:py-40">
-          <div className="max-w-3xl">
-            <p className="rise-in mb-5 text-xs font-bold uppercase tracking-[0.2em] text-gold">{h.hero.eyebrow}</p>
-            <h1
-              id="hero-title"
-              className="text-[2.35rem] font-semibold uppercase leading-[1.08] tracking-tight text-white sm:text-5xl lg:text-[3.6rem]"
-            >
-              <TypeText text={h.hero.title} />
-            </h1>
-            <span className="gold-rule mt-6" aria-hidden="true" />
-            <p className="rise-in rise-in-3 mt-6 max-w-2xl text-lg leading-relaxed text-white sm:text-xl">{h.hero.lead1}</p>
-            <p className="rise-in rise-in-3 mt-4 max-w-2xl leading-relaxed text-white/85">{h.hero.lead2}</p>
-            <div className="rise-in rise-in-3 mt-9 flex flex-wrap gap-4">
-              <ButtonLink to={localePath(locale, 'join')} variant="gold" size="lg" className="uppercase tracking-wide">
-                {h.hero.primary}
-                <ArrowRight className="h-5 w-5" aria-hidden="true" />
-              </ButtonLink>
-              <a
-                href={`#${h.community.id}`}
-                className="inline-flex min-h-12 items-center justify-center rounded-full border-2 border-white/80 px-7 py-3.5 text-base font-semibold uppercase tracking-wide text-white transition-colors hover:bg-white hover:text-navy"
+        <Container className="relative py-12 sm:py-16 lg:py-20">
+          {/* Téléphone : titre, vidéo, texte. Grand écran : texte à gauche, vidéo à droite. */}
+          <div className="grid gap-x-12 lg:grid-cols-[1fr_1.1fr] lg:grid-rows-[auto_1fr]">
+            <div>
+              <p className="rise-in mb-5 text-xs font-bold uppercase tracking-[0.2em] text-gold">
+                {h.hero.eyebrow}
+              </p>
+              <h1
+                id="hero-title"
+                className="text-[2.35rem] font-semibold uppercase leading-[1.08] tracking-tight text-white sm:text-5xl lg:text-[3.1rem]"
               >
-                {h.hero.secondary}
-              </a>
+                <TypeText text={h.hero.title} />
+              </h1>
+              <span className="gold-rule mt-6" aria-hidden="true" />
             </div>
-            <p className="mt-10 font-display text-xl italic text-gold">{h.hero.slogan}</p>
+            <div className="mt-8 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-0 lg:self-start">
+              <PresentationVideo />
+            </div>
+            <div>
+              <p className="rise-in rise-in-3 mt-6 max-w-2xl text-lg leading-relaxed text-white sm:text-xl">
+                {h.hero.lead1}
+              </p>
+              <p className="rise-in rise-in-3 mt-4 max-w-2xl leading-relaxed text-white/85">
+                {h.hero.lead2}
+              </p>
+              <div className="rise-in rise-in-3 mt-9 flex flex-wrap gap-4">
+                <ButtonLink
+                  to={localePath(locale, 'join')}
+                  variant="gold"
+                  size="lg"
+                  className="uppercase tracking-wide"
+                >
+                  {h.hero.primary}
+                  <ArrowRight className="h-5 w-5" aria-hidden="true" />
+                </ButtonLink>
+                <a
+                  href={`#${h.community.id}`}
+                  className="inline-flex min-h-12 items-center justify-center rounded-full border-2 border-white/80 px-7 py-3.5 text-base font-semibold uppercase tracking-wide text-white transition-colors hover:bg-white hover:text-navy"
+                >
+                  {h.hero.secondary}
+                </a>
+              </div>
+              <p className="mt-10 font-display text-xl italic text-gold">{h.hero.slogan}</p>
+            </div>
           </div>
         </Container>
 
@@ -58,7 +78,11 @@ export function HomePage() {
             >
               {h.assurances.items.map((it) => (
                 <li key={it} className="flex min-h-9 items-center gap-2.5">
-                  <Check className="h-4 w-4 shrink-0 text-gold" strokeWidth={3} aria-hidden="true" />
+                  <Check
+                    className="h-4 w-4 shrink-0 text-gold"
+                    strokeWidth={3}
+                    aria-hidden="true"
+                  />
                   {it}
                 </li>
               ))}
@@ -69,7 +93,11 @@ export function HomePage() {
 
       <Section id={h.community.id} tone="white" labelledBy="community-title">
         <div data-reveal-group className="grid items-center gap-10 lg:grid-cols-[1fr_1fr]">
-          <SectionHeading id="community-title" eyebrow={h.community.eyebrow} title={h.community.title} />
+          <SectionHeading
+            id="community-title"
+            eyebrow={h.community.eyebrow}
+            title={h.community.title}
+          />
           <div>
             <p className="text-lg leading-relaxed text-ink-soft">{h.community.text}</p>
             <ButtonLink to={localePath(locale, 'about')} variant="outline" className="mt-7">
@@ -81,7 +109,13 @@ export function HomePage() {
       </Section>
 
       <Section tone="mist" labelledBy="why-title">
-        <SectionHeading id="why-title" eyebrow={h.why.eyebrow} title={h.why.title} lead={h.why.lead} align="center" />
+        <SectionHeading
+          id="why-title"
+          eyebrow={h.why.eyebrow}
+          title={h.why.title}
+          lead={h.why.lead}
+          align="center"
+        />
         <ul data-reveal-group className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {h.why.items.map((it, i) => (
             <li
@@ -102,7 +136,13 @@ export function HomePage() {
       </Section>
 
       <Section tone="white" labelledBy="programs-title">
-        <SectionHeading id="programs-title" eyebrow={h.programs.eyebrow} title={h.programs.title} lead={h.programs.lead} align="center" />
+        <SectionHeading
+          id="programs-title"
+          eyebrow={h.programs.eyebrow}
+          title={h.programs.title}
+          lead={h.programs.lead}
+          align="center"
+        />
         <ul data-reveal-group className="mt-12 grid gap-6 lg:grid-cols-3">
           {h.programs.items.map((p, i) => (
             <li
@@ -117,7 +157,11 @@ export function HomePage() {
               <div className="flex flex-1 flex-col p-7">
                 <h3 className="text-2xl font-semibold">{p.title}</h3>
                 <p className="mt-3 flex-1 leading-relaxed text-ink-soft">{p.text}</p>
-                <ButtonLink to={`${localePath(locale, 'programs')}#${p.id}`} variant="outline" className="mt-6 self-start">
+                <ButtonLink
+                  to={`${localePath(locale, 'programs')}#${p.id}`}
+                  variant="outline"
+                  className="mt-6 self-start"
+                >
                   {d.common.learnMore}
                   <span className="sr-only"> — {p.title}</span>
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -133,7 +177,12 @@ export function HomePage() {
       <Testimonials />
 
       <CtaBand id="final-title" title={h.final.title} text={h.final.text} note={h.final.note}>
-        <ButtonLink to={localePath(locale, 'join')} variant="gold" size="lg" className="uppercase tracking-wide">
+        <ButtonLink
+          to={localePath(locale, 'join')}
+          variant="gold"
+          size="lg"
+          className="uppercase tracking-wide"
+        >
           {h.final.cta}
           <ArrowRight className="h-5 w-5" aria-hidden="true" />
         </ButtonLink>

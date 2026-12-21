@@ -12,6 +12,11 @@ export const home: Dict['home'] = {
     secondary: 'Discover our community',
     slogan: 'Your Dream In Action',
   },
+  video: {
+    label: 'YODINA presentation video',
+    play: 'Watch the video',
+    duration: 'Under a minute, in French with English subtitles',
+  },
   assurances: {
     label: 'Our commitments',
     items: [

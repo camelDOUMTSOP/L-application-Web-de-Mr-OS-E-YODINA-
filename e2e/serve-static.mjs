@@ -10,7 +10,7 @@ const root = resolve(dirArg);
 const port = Number(portArg);
 const spa = flags.includes('--spa');
 const API = { host: 'localhost', port: 8787 };
-const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.xml': 'application/xml', '.txt': 'text/plain', '.woff2': 'font/woff2', '.json': 'application/json' };
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.xml': 'application/xml', '.txt': 'text/plain', '.woff2': 'font/woff2', '.json': 'application/json', '.webp': 'image/webp', '.mp4': 'video/mp4', '.vtt': 'text/vtt' };
 
 const fileFor = (urlPath) => {
   const p = normalize(decodeURIComponent(urlPath)).replace(/^(\.\.[/\\])+/, '');
