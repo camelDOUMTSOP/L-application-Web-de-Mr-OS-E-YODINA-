@@ -20,6 +20,12 @@ export interface Env {
   RESEND_API_KEY?: string;
   /** Clé HMAC (jetons marketing). */
   APP_SECRET: string;
+  /** Secret de signature du webhook SasPay (affiché une seule fois par le tableau de bord SasPay). */
+  SASPAY_WEBHOOK_SECRET?: string;
+  /** Clé API SasPay (Bearer), utilisée pour revérifier chaque paiement. */
+  SASPAY_API_KEY?: string;
+  /** Adresse de base de l'API SasPay (variable de configuration, sans secret). */
+  SASPAY_API_BASE?: string;
 
   // Développement / tests uniquement (ignorés en production)
   TURNSTILE_BYPASS?: string;

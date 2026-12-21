@@ -18,6 +18,7 @@ import { listPublished } from '../repositories/testimonials';
 import { setMarketingConfirmed, setMarketingUnsubscribed } from '../repositories/members';
 import { registerMember } from '../services/registration';
 import { processOutbox, verifyMarketingToken } from '../services/email';
+import { handleSasPayNotification } from '../services/sasPayPayments';
 
 export const publicRoutes = new Hono<AppBindings>();
 
@@ -40,6 +41,26 @@ publicRoutes.post('/registrations', rateLimit('register'), requireTrustedWrite, 
   const { response, outboxIds } = await registerMember(c.env, parsed.data);
   if (outboxIds.length > 0) c.executionCtx.waitUntil(processOutbox(c.env, outboxIds));
   return c.json(response, response.outcome === 'created' ? 201 : 200);
+});
+
+/**
+ * Notifications SasPay. Authentifiées par signature, pas par session. Codes de retour :
+ * 200 traité ou déjà traité · 403 signature ou horodatage invalides · 503 à rejouer (configuration ou revérification indisponible).
+ */
+publicRoutes.post('/webhooks/saspay', async (c) => {
+  const rawBody = await c.req.text();
+  const outcome = await handleSasPayNotification(
+    c.env,
+    rawBody,
+    { signature: c.req.header('X-Webhook-Signature') ?? null, timestamp: c.req.header('X-Webhook-Timestamp') ?? null },
+    Math.floor(Date.now() / 1000),
+  );
+  if (outcome.kind === 'rejected') {
+    if (outcome.reason === 'not_configured') return c.json({ ok: false }, 503);
+    return c.json({ ok: false }, 403);
+  }
+  if (outcome.kind === 'verification_pending') return c.json({ ok: false }, 503);
+  return c.json({ ok: true });
 });
 
 publicRoutes.post('/contact', rateLimit('contact'), requireTrustedWrite, async (c) => {
