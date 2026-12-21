@@ -7,5 +7,5 @@ export const OFFICIAL_CONTACTS = {
     { display: '+242 826 910 062', whatsapp: 'https://wa.me/242826910062', tel: '+242826910062' },
   ],
   whatsappGroup: 'https://chat.whatsapp.com/DmbP8PMa2UL7mDF998g5To?s=cl&p=a&iam=2',
-  facebook: 'https://www.facebook.com/profile.php?id=61596538677653',
+  facebook: 'https://www.facebook.com/profile.php?id=61596786872852',
 } as const;
