@@ -3,7 +3,7 @@
 Site officiel de YODINA (« Your Dream In Action »), communauté internationale de développement.
 **Phases** (cahier §17, développement progressif) :
 - Phase 1 = site, inscriptions, administration (périmètre actuel).
-- Phase 2 = paiement international (cahier §7). Prérequis côté client : structure juridique, compte marchand, compte bancaire. Tant qu'ils manquent : mode test, désactivé, aucune transaction simulée en production.
+- Phase 2 = paiement international (cahier §7). Prérequis côté client : structure juridique, compte marchand, compte bancaire. Pas de mode test : le paiement reste fermé (bouton absent) jusqu'à l'activation par le responsable de YODINA, une fois les prérequis réunis. Prestataire : SasPay (API REST, liens de paiement, checkout hébergé, webhooks signés).
 - Phase 3 = plateforme communautaire / espace membre (après la phase 2).
 Les inscriptions et accompagnements gratuits restent séparés des services payants : aucun paiement imposé pour un service gratuit.
 Ne pas développer une phase avant la validation de la précédente, sauf demande explicite. Ne rien faire qui empêche les phases suivantes.
