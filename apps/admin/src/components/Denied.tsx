@@ -2,16 +2,18 @@ import { ShieldAlert, ServerCrash } from 'lucide-react';
 import { useDict } from '../i18n';
 import { Button } from './ui';
 
-export function DeniedScreen({ variant = 'denied', onRetry }: { variant?: 'denied' | 'unavailable' | 'owner'; onRetry?: () => void }) {
+export function DeniedScreen({ variant = 'denied', onRetry }: { variant?: 'denied' | 'unavailable' | 'owner' | 'manager'; onRetry?: () => void }) {
   const d = useDict();
   const text =
     variant === 'denied'
       ? { title: d.denied.title, body: d.denied.body }
       : variant === 'owner'
         ? { title: d.denied.insufficientTitle, body: d.denied.insufficientBody }
+        : variant === 'manager'
+          ? { title: d.denied.insufficientTitle, body: d.denied.managerBody }
         : { title: d.denied.unavailableTitle, body: d.denied.unavailableBody };
   const Icon = variant === 'unavailable' ? ServerCrash : ShieldAlert;
-  const full = variant !== 'owner';
+  const full = variant !== 'owner' && variant !== 'manager';
   const Wrapper = full ? 'main' : 'div';
   return (
     <Wrapper className={`grid place-items-center px-4 ${full ? 'min-h-dvh bg-mist' : 'py-16'}`}>

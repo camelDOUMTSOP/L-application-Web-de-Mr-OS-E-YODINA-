@@ -8,7 +8,10 @@ export type AuditAction =
   | 'member.export'
   | 'message.update'
   | 'testimonial.create'
-  | 'testimonial.update';
+  | 'testimonial.update'
+  | 'finance.export'
+  | 'offer.update'
+  | 'payment.refund';
 
 /** Écrit une entrée d'audit. `metadata` ne doit contenir aucune donnée personnelle superflue. */
 export async function writeAudit(

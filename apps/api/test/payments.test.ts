@@ -1,6 +1,6 @@
 import { createHmac } from 'node:crypto';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { baseEnv, createDb } from './helpers';
+import { baseEnv, call, createDb } from './helpers';
 import { app } from '../src/index';
 import type { Env } from '../src/env';
 
@@ -27,7 +27,7 @@ beforeEach(async () => {
   vi.stubGlobal(
     'fetch',
     vi.fn(async (url: string) => {
-      if (String(url).startsWith(`${API_BASE}/payments/${TXN}/verify/`)) {
+      if (/\/payments\/txn-fixture-\d\/verify\/$/.test(String(url))) {
         if (!verifyResponse) return new Response('{}', { status: 500 });
         return new Response(JSON.stringify({ data: verifyResponse }), { status: 200 });
       }
@@ -36,9 +36,10 @@ beforeEach(async () => {
   );
   await db.batch([
     db.prepare('DELETE FROM webhook_events'),
+    db.prepare('DELETE FROM refunds'),
     db.prepare('DELETE FROM payments'),
     db.prepare('DELETE FROM orders'),
-    db.prepare("UPDATE offers SET enabled = 0"),
+    db.prepare("UPDATE offers SET enabled = 0, amount_minor = NULL, currency = NULL"),
   ]);
   await db
     .prepare(
@@ -165,5 +166,118 @@ describe('notifications SasPay : route /api/webhooks/saspay', () => {
     expect(res.status).toBe(200);
     expect(await paymentCount()).toBe(0);
     expect(await orderStatus()).toBe('PENDING');
+  });
+
+  it('reprend une notification restée sans vérification quand SasPay la renvoie', async () => {
+    const body = notification();
+    verifyResponse = null; // SasPay momentanément injoignable
+    expect((await post(body, signedHeaders(body))).status).toBe(503);
+    expect(await paymentCount()).toBe(0);
+    verifyResponse = { status: 'SUCCESS', amount: '25000.00', currency: 'XOF' };
+    expect((await post(body, signedHeaders(body))).status).toBe(200);
+    expect(await orderStatus()).toBe('PAID');
+    expect(await paymentCount()).toBe(1);
+  });
+
+  it('marque la commande échouée si SasPay confirme, sans jamais dégrader une commande payée', async () => {
+    verifyResponse = { status: 'FAILED', amount: '25000.00', currency: 'XOF' };
+    const failed = notification({ event: 'transaction.failed' });
+    await post(failed, signedHeaders(failed));
+    expect(await orderStatus()).toBe('FAILED');
+
+    verifyResponse = { status: 'SUCCESS', amount: '25000.00', currency: 'XOF' };
+    const ok = notification({ id: 'txn-fixture-2' });
+    await post(ok, signedHeaders(ok));
+    expect(await orderStatus()).toBe('PAID');
+
+    verifyResponse = { status: 'CANCELLED', amount: '25000.00', currency: 'XOF' };
+    const late = notification({ event: 'transaction.cancelled', id: 'txn-fixture-3' });
+    await post(late, signedHeaders(late));
+    expect(await orderStatus()).toBe('PAID');
+  });
+
+  it('enregistre un second versement pour la même commande (argent reçu, à rembourser)', async () => {
+    for (const id of [TXN, 'txn-fixture-2']) {
+      const body = notification({ id });
+      expect((await post(body, signedHeaders(body))).status).toBe(200);
+    }
+    expect(await paymentCount()).toBe(2);
+  });
+});
+
+describe('finances (administration)', () => {
+  const H = { 'X-Requested-With': 'yodina-admin' };
+  const asRole = async (role: string, over: Partial<Env> = {}) => {
+    const email = `fin-${role}@example.test`;
+    await db
+      .prepare("INSERT INTO admin_users (id, email, role, is_active, created_at, updated_at) VALUES (?1,?2,?3,1,'x','x') ON CONFLICT(email) DO NOTHING")
+      .bind(`fin_${role}`, email, role)
+      .run();
+    return { ...env, DEV_ADMIN_EMAIL: email, ...over };
+  };
+  const pay = async () => {
+    const body = notification();
+    await post(body, signedHeaders(body));
+    return (await db.prepare('SELECT id FROM payments').first<{ id: string }>())!.id;
+  };
+
+  it('réserve la consultation aux gestionnaires, le prix et les remboursements au propriétaire', async () => {
+    const id = await pay();
+    const viewer = await asRole('viewer');
+    for (const p of ['/finance', '/finance/transactions', '/finance/export.csv']) {
+      expect((await call(viewer, `/api/admin${p}`)).status).toBe(403);
+    }
+    const manager = await asRole('manager');
+    expect((await call(manager, '/api/admin/finance')).status).toBe(200);
+    const offer = { amountMinor: 5000, currency: 'USD', enabled: false };
+    expect((await call(manager, '/api/admin/finance/offers/distributor', { method: 'PATCH', body: offer, headers: H })).status).toBe(403);
+    expect((await call(manager, `/api/admin/finance/payments/${id}/refund`, { body: { amountMinor: 100, reason: 'Erreur' }, headers: H })).status).toBe(403);
+  });
+
+  it('refuse d’ouvrir le paiement sans prix ou sans SasPay configuré, et ne rend jamais l’adhésion payante', async () => {
+    const owner = await asRole('owner');
+    const patch = (e: Env, code: string, body: unknown) => call(e, `/api/admin/finance/offers/${code}`, { method: 'PATCH', body, headers: H });
+    expect((await patch(owner, 'distributor', { amountMinor: null, currency: null, enabled: true })).status).toBe(400);
+    const priced = { amountMinor: 5000, currency: 'USD', enabled: true };
+    expect((await patch(await asRole('owner', { SASPAY_API_KEY: undefined }), 'distributor', priced)).status).toBe(409);
+    expect((await patch(owner, 'membership', priced)).status).toBe(404);
+    const ok = await patch(owner, 'distributor', priced);
+    expect(ok.status).toBe(200);
+    expect(await ok.json()).toMatchObject({ amountMinor: 5000, currency: 'USD', enabled: true });
+  });
+
+  it('calcule les totaux, enregistre un remboursement unique et l’inscrit au journal', async () => {
+    const id = await pay();
+    const owner = await asRole('owner');
+    const refund = (amountMinor: number) => call(owner, `/api/admin/finance/payments/${id}/refund`, { body: { amountMinor, reason: 'Demande du membre' }, headers: H });
+    expect((await refund(9_999_999)).status).toBe(400); // plus que le montant débité
+    expect((await refund(2_500_000)).status).toBe(201);
+    expect((await refund(2_500_000)).status).toBe(409);
+
+    const s = (await (await call(owner, '/api/admin/finance')).json()) as { totals: unknown[]; counts: Record<string, number> };
+    expect(s.totals).toEqual([{ currency: 'XOF', payments: 1, chargedMinor: 2562500, feeMinor: 62500, netMinor: 2500000, refundedMinor: 2500000 }]);
+    expect(s.counts).toMatchObject({ REFUNDED: 1, PAID: 0, PENDING: 0 });
+    const n = await db.prepare("SELECT COUNT(*) AS n FROM audit_logs WHERE action = 'payment.refund' AND entity_id = ?1").bind(id).first<{ n: number }>();
+    expect(n!.n).toBe(1);
+  });
+
+  it('filtre les transactions et exporte le rapport sans le nom du payeur', async () => {
+    await pay();
+    const manager = await asRole('manager');
+    const list = async (q: string) => ((await (await call(manager, `/api/admin/finance/transactions?${q}`)).json()) as { total: number }).total;
+    expect(await list('status=PAID')).toBe(1);
+    expect(await list('status=FAILED')).toBe(0);
+    expect(await list('from=2026-12-01&to=2026-12-01')).toBe(1);
+    expect(await list('from=2026-12-02')).toBe(0);
+    const csv = await (await call(manager, '/api/admin/finance/export.csv')).text();
+    expect(csv).toContain('25625.00,625.00,25000.00');
+    expect(csv).not.toContain('member_name');
+  });
+
+  it('signale les notifications non rapprochées', async () => {
+    const body = notification({ reference: 'INCONNUE' });
+    await post(body, signedHeaders(body));
+    const s = (await (await call(await asRole('manager'), '/api/admin/finance')).json()) as { notificationsToCheck: number };
+    expect(s.notificationsToCheck).toBe(1);
   });
 });

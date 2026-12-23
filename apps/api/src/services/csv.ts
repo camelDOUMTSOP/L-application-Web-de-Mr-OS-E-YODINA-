@@ -1,3 +1,4 @@
+import type { AdminTransaction } from '@yodina/shared';
 import type { ExportRow } from '../repositories/members';
 
 /** Neutralise l'injection de formules (Excel/Sheets) et échappe selon RFC 4180. */
@@ -34,7 +35,39 @@ const COLUMNS: [header: string, pick: (r: ExportRow) => unknown][] = [
 
 /** CSV UTF-8 avec BOM (lisible par Excel). Les textes libres sont volontairement exclus. */
 export function toCsv(rows: ExportRow[]): string {
-  const lines = [COLUMNS.map(([h]) => h).join(',')];
-  for (const r of rows) lines.push(COLUMNS.map(([, pick]) => csvCell(pick(r))).join(','));
+  return table(COLUMNS, rows);
+}
+
+function table<T>(columns: [header: string, pick: (r: T) => unknown][], rows: T[]): string {
+  const lines = [columns.map(([h]) => h).join(',')];
+  for (const r of rows) lines.push(columns.map(([, pick]) => csvCell(pick(r))).join(','));
   return `\uFEFF${lines.join('\r\n')}\r\n`;
+}
+
+/** Centièmes → décimal avec point (« 2500000 » → « 25000.00 »). */
+const decimal = (minor: number | null) => (minor === null ? '' : (minor / 100).toFixed(2));
+
+/** Rapport financier. Le nom du payeur est exclu : seul l'identifiant interne du membre figure. */
+export function financeCsv(rows: AdminTransaction[]): string {
+  return table<AdminTransaction>(
+    [
+      ['created_at', (r) => r.createdAt],
+      ['paid_at', (r) => r.paidAt],
+      ['status', (r) => r.status],
+      ['offer', (r) => r.offerCode],
+      ['currency', (r) => r.currency],
+      ['price', (r) => decimal(r.amountMinor)],
+      ['charged', (r) => decimal(r.chargedMinor)],
+      ['fee', (r) => decimal(r.feeMinor)],
+      ['net', (r) => decimal(r.netMinor)],
+      ['refunded', (r) => decimal(r.refundedMinor)],
+      ['country', (r) => r.country],
+      ['network', (r) => r.network],
+      ['transaction_ref', (r) => r.transactionRef],
+      ['receipt', (r) => r.receiptNumber],
+      ['order_id', (r) => r.orderId],
+      ['member_id', (r) => r.memberId],
+    ],
+    rows,
+  );
 }

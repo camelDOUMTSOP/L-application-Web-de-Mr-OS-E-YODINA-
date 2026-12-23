@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { ADMIN_URL, register, uniqueEmail } from './helpers';
 
@@ -41,6 +42,24 @@ test.describe('Administration', () => {
     await page.goto(`${ADMIN_URL}/audit`);
     await expect(page.getByTestId('audit-table')).toBeVisible();
     await expect(page.getByTestId('audit-row').first()).toBeVisible();
+  });
+
+  test('finances : prix enregistré, ouverture impossible sans SasPay, accessibilité', async ({ page }) => {
+    await page.goto(`${ADMIN_URL}/`);
+    await page.getByTestId('nav-finance').click();
+    await expect(page.getByTestId('finance-counts')).toBeVisible();
+    await expect(page.getByTestId('offer-enabled')).toBeDisabled();
+    await page.getByTestId('offer-price').fill('abc');
+    await page.getByTestId('offer-save').click();
+    await expect(page.getByTestId('offer-card').getByRole('alert')).toBeVisible();
+    await page.getByTestId('offer-price').fill('49,90');
+    await page.getByTestId('offer-currency').selectOption('USD');
+    await page.getByTestId('offer-save').click();
+    await expect(page.getByTestId('live-region')).toContainText(/enregistr/i);
+    await page.reload();
+    await expect(page.getByTestId('offer-price')).toHaveValue('49.9');
+    const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
+    expect(axe.violations.map((v) => v.id)).toEqual([]);
   });
 
   test('bascule de langue de l’administration', async ({ page }) => {

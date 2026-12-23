@@ -61,6 +61,9 @@ export const contactTone = (s: string): Tone =>
 export const testimonialTone = (s: string): Tone =>
   s === 'published' ? 'good' : s === 'rejected' ? 'bad' : s === 'pending' ? 'warn' : 'neutral';
 
+export const paymentTone = (s: string): Tone =>
+  s === 'PAID' ? 'good' : s === 'FAILED' ? 'bad' : s === 'PENDING' ? 'warn' : s === 'REFUNDED' ? 'info' : 'neutral';
+
 export function PageHeader({ title, intro, actions }: { title: string; intro?: string; actions?: ReactNode }) {
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-4">

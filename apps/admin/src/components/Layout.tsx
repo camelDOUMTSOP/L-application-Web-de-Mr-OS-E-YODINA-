@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router';
-import { LayoutDashboard, Users, Mail, Quote, ScrollText, Menu, X, ShieldCheck } from 'lucide-react';
+import { LayoutDashboard, Users, Mail, Quote, Wallet, ScrollText, Menu, X, ShieldCheck } from 'lucide-react';
 import { LOCALES, type Locale } from '@yodina/shared';
 import { format, label, useDict, useLocale, useSetLocale } from '../i18n';
 import { useSession } from '../session';
@@ -32,12 +32,13 @@ function LangSwitch() {
 
 function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
   const d = useDict();
-  const { me, unread, isOwner } = useSession();
+  const { me, unread, isOwner, canWrite } = useSession();
   const items = [
     { to: '/', end: true, icon: LayoutDashboard, text: d.nav.dashboard, id: 'dashboard' },
     { to: '/members', end: false, icon: Users, text: d.nav.members, id: 'members' },
     { to: '/messages', end: false, icon: Mail, text: d.nav.messages, id: 'messages' },
     { to: '/testimonials', end: false, icon: Quote, text: d.nav.testimonials, id: 'testimonials' },
+    ...(canWrite ? [{ to: '/finance', end: false, icon: Wallet, text: d.nav.finance, id: 'finance' }] : []),
     ...(isOwner ? [{ to: '/audit', end: false, icon: ScrollText, text: d.nav.audit, id: 'audit' }] : []),
   ];
   return (

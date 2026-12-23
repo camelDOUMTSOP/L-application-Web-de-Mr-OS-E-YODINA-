@@ -29,6 +29,10 @@ export type ProcessOutcome =
   | { kind: 'verification_pending' }
   | { kind: 'verified'; orderId: string };
 
+/** Les trois réglages sont nécessaires pour recevoir ET revérifier un paiement. */
+export const isProviderReady = (env: Env): boolean =>
+  Boolean(env.SASPAY_WEBHOOK_SECRET && env.SASPAY_API_KEY && env.SASPAY_API_BASE);
+
 /** Convertit un montant décimal SasPay (« 25000.00 ») en unités mineures entières. */
 export function toMinor(amount: string): number | null {
   if (!/^\d+(\.\d{1,2})?$/.test(amount)) return null;
@@ -70,7 +74,14 @@ export async function handleSasPayNotification(
 
   const dedupeKey = `${event}:${txn}`;
   const inserted = await logEvent(env, dedupeKey, event, txn, 'received');
-  if (!inserted) return { kind: 'duplicate' };
+  if (!inserted) {
+    // Une notification déjà reçue mais restée sans vérification (panne, réglage manquant) doit pouvoir être rejouée.
+    // Le double crédit reste impossible : payments.provider_txn_id est unique.
+    const previous = await env.DB.prepare('SELECT outcome FROM webhook_events WHERE dedupe_key = ?1')
+      .bind(dedupeKey)
+      .first<{ outcome: string }>();
+    if (previous?.outcome !== 'received' && previous?.outcome !== 'verification_pending') return { kind: 'duplicate' };
+  }
 
   // Revérification obligatoire auprès de SasPay (jamais de confiance dans la seule notification).
   const verified = await fetchVerifiedStatus(env, txn);
@@ -78,15 +89,24 @@ export async function handleSasPayNotification(
     await setOutcome(env, dedupeKey, 'verification_pending');
     return { kind: 'verification_pending' };
   }
+  // Échec ou annulation confirmés par SasPay : la commande en attente change de statut (jamais une commande payée).
+  const closed = event === 'transaction.failed' ? 'FAILED' : event === 'transaction.cancelled' ? 'CANCELLED' : null;
+  if (closed && verified.status === closed && data.reference) {
+    await env.DB.prepare("UPDATE orders SET status = ?2, updated_at = ?3 WHERE provider_ref = ?1 AND status = 'PENDING'")
+      .bind(data.reference, closed, nowIso())
+      .run();
+    await setOutcome(env, dedupeKey, 'verified');
+    return { kind: 'ignored' };
+  }
   if (verified.status !== 'SUCCESS' || event !== 'transaction.success') {
     await setOutcome(env, dedupeKey, 'ignored');
     return { kind: 'ignored' };
   }
 
   const order = data.reference
-    ? await env.DB.prepare('SELECT id, amount_minor, currency, status FROM orders WHERE provider_ref = ?1')
+    ? await env.DB.prepare('SELECT id, amount_minor, currency FROM orders WHERE provider_ref = ?1')
         .bind(data.reference)
-        .first<{ id: string; amount_minor: number; currency: string; status: string }>()
+        .first<{ id: string; amount_minor: number; currency: string }>()
     : null;
   if (!order) {
     await setOutcome(env, dedupeKey, 'rejected');
@@ -98,10 +118,8 @@ export async function handleSasPayNotification(
     await setOutcome(env, dedupeKey, 'rejected');
     return { kind: 'rejected', reason: 'amount_mismatch' };
   }
-  if (order.status === 'PAID') {
-    await setOutcome(env, dedupeKey, 'verified');
-    return { kind: 'duplicate' };
-  }
+  // Commande déjà payée par une AUTRE transaction : l'argent a bien été reçu deux fois, on l'enregistre
+  // pour qu'il apparaisse dans les finances et puisse être remboursé.
 
   const now = nowIso();
   const receipt = `REC-${now.slice(0, 10).replace(/-/g, '')}-${newId().slice(0, 8).toUpperCase()}`;

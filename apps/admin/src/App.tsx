@@ -8,6 +8,7 @@ import MembersPage from './pages/MembersPage';
 import MemberDetailPage from './pages/MemberDetailPage';
 import MessagesPage from './pages/MessagesPage';
 import TestimonialsPage from './pages/TestimonialsPage';
+import FinancePage from './pages/FinancePage';
 import AuditPage from './pages/AuditPage';
 import NotFoundPage from './pages/NotFoundPage';
 
@@ -29,6 +30,7 @@ export default function App() {
         <Route path="members/:id" element={<MemberDetailPage />} />
         <Route path="messages" element={<MessagesPage />} />
         <Route path="testimonials" element={<TestimonialsPage />} />
+        <Route path="finance" element={<FinancePage />} />
         <Route path="audit" element={<AuditPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
