@@ -55,6 +55,7 @@ export function financeCsv(rows: AdminTransaction[]): string {
       ['paid_at', (r) => r.paidAt],
       ['status', (r) => r.status],
       ['offer', (r) => r.offerCode],
+      ['installment', (r) => r.installment],
       ['currency', (r) => r.currency],
       ['price', (r) => decimal(r.amountMinor)],
       ['charged', (r) => decimal(r.chargedMinor)],

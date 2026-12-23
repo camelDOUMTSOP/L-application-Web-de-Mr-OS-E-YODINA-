@@ -6,6 +6,16 @@ test.beforeEach(async ({ page }) => {
   await fakeTurnstile(page);
 });
 
+test('devenir représentant : conditions affichées, aucun bouton de paiement', async ({ page }) => {
+  await page.goto('/fr/representative');
+  await expect(page.getByTestId('rep-total')).toContainText(/USD/);
+  await expect(page.getByTestId('rep-integrity')).toContainText('ne garantissent ni revenus');
+  await expect(page.getByRole('main').getByRole('link', { name: /payer|paiement/i })).toHaveCount(0);
+  await expect(page.getByRole('main').getByRole('button', { name: /payer|paiement/i })).toHaveCount(0);
+  await page.getByRole('main').getByRole('link', { name: 'Déposer ma candidature' }).first().click();
+  await page.waitForURL('**/fr/join');
+});
+
 test.describe('Inscription (formulaire → API réelle → base D1)', () => {
   test('parcours complet jusqu’à la page de félicitations', async ({ page, request }) => {
     const email = uniqueEmail('parcours');

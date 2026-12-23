@@ -144,6 +144,8 @@ export const form: Dict['form'] = {
       badge: 'Required final question',
       legend: 'WOULD YOU LIKE TO REPRESENT OUR YODINA COMMUNITY IN YOUR COUNTRY OR IN YOUR CITY?',
       note: 'This answer is not an automatic appointment. The designation of a representative must be validated by YODINA’s administration.',
+      feeNote: 'Registration remains free. The official representative mandate carries a fee.',
+      feeLink: 'Read the mandate terms',
     },
     representation: {
       title: 'Tell us about your representation project',

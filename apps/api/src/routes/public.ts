@@ -6,6 +6,7 @@ import {
   marketingTokenSchema,
   registrationSchema,
   type Locale,
+  type PublicOffer,
 } from '@yodina/shared';
 import type { AppBindings } from '../env';
 import { HttpError, badRequest } from '../lib/errors';
@@ -14,11 +15,12 @@ import { rateLimit, readJson, requireTrustedWrite } from '../middleware/security
 import { verifyTurnstile } from '../middleware/turnstile';
 import { enqueueStatement } from '../repositories/outbox';
 import { insertMessageStatement } from '../repositories/contact';
+import { getOffer } from '../repositories/finance';
 import { listPublished } from '../repositories/testimonials';
 import { setMarketingConfirmed, setMarketingUnsubscribed } from '../repositories/members';
 import { registerMember } from '../services/registration';
 import { processOutbox, verifyMarketingToken } from '../services/email';
-import { handleSasPayNotification } from '../services/sasPayPayments';
+import { handleSasPayNotification, isProviderReady } from '../services/sasPayPayments';
 
 export const publicRoutes = new Hono<AppBindings>();
 
@@ -30,6 +32,17 @@ publicRoutes.get('/testimonials', async (c) => {
   const items = await listPublished(c.env.DB, locale);
   c.header('Cache-Control', 'public, max-age=300');
   return c.json({ items });
+});
+
+/** Prix affiché sur la page « Devenir représentant ». */
+publicRoutes.get('/offers/representative', async (c) => {
+  const offer = await getOffer(c.env.DB, 'representative');
+  c.header('Cache-Control', 'public, max-age=60');
+  return c.json<PublicOffer>({
+    amountMinor: offer?.amountMinor ?? null,
+    currency: offer?.currency ?? null,
+    open: offer?.enabled === true && isProviderReady(c.env),
+  });
 });
 
 publicRoutes.post('/registrations', rateLimit('register'), requireTrustedWrite, async (c) => {

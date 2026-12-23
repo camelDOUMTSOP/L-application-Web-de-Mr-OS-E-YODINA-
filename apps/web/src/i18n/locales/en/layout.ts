@@ -6,6 +6,7 @@ export const layout: Dict['layout'] = {
     about: 'About',
     domains: 'Our goals',
     programs: 'Our programmes',
+    representative: 'Become a representative',
     testimonials: 'Testimonials',
     contact: 'Contact',
   },

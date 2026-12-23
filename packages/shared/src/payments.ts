@@ -1,7 +1,8 @@
 import { z } from 'zod';
+import type { RepresentativePayments } from './representative.js';
 
 /** Offres payantes. L'adhésion et les accompagnements sont gratuits : ils n'apparaissent jamais ici. */
-export const PAID_OFFERS = ['distributor'] as const;
+export const PAID_OFFERS = ['representative'] as const;
 export const CURRENCIES = ['USD', 'CDF', 'XOF', 'XAF', 'EUR'] as const;
 /** Statuts affichés (cahier §7.4) : en attente, réussi, échoué, annulé, remboursé. */
 export const PAYMENT_STATUSES = ['PENDING', 'PAID', 'FAILED', 'CANCELLED', 'REFUNDED'] as const;
@@ -67,6 +68,8 @@ export interface FinanceSummary {
   providerReady: boolean;
   totals: CurrencyTotals[];
   counts: Record<PaymentStatus, number>;
+  /** Suivi des deux tranches, les dossiers à relancer d'abord. */
+  representatives: RepresentativePayments[];
   /** Notifications SasPay reçues mais non rapprochées d'une commande : à vérifier à la main. */
   notificationsToCheck: number;
 }
@@ -77,6 +80,8 @@ export interface AdminTransaction {
   memberId: string | null;
   memberName: string | null;
   offerCode: string;
+  /** Tranche payée : 1 ou 2. */
+  installment: number;
   status: PaymentStatus;
   currency: string;
   /** Prix de la commande. */

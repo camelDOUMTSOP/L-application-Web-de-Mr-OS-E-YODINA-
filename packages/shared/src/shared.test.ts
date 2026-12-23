@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fieldErrors, registrationSchema, toE164 } from './index.js';
+import { fieldErrors, installmentAmounts, installmentState, registrationSchema, secondInstallmentDates, toE164 } from './index.js';
 
 const valid = {
   fullName: 'Awa Diallo',
@@ -76,5 +76,18 @@ describe('toE164', () => {
   it('normalise un numéro international', () => {
     expect(toE164('+243 970 212 187')).toBe('+243970212187');
     expect(toE164('abc')).toBeNull();
+  });
+});
+
+describe('mandat de représentant', () => {
+  it('partage le prix en deux tranches sans perdre un centime', () => {
+    expect(installmentAmounts(15000)).toEqual([7500, 7500]);
+    expect(installmentAmounts(4999)).toEqual([2500, 2499]);
+  });
+  it('calcule l’échéance à deux mois, fin de mois comprise, puis sept jours', () => {
+    expect(secondInstallmentDates('2026-12-31T10:00:00.000Z')).toEqual({ dueAt: '2027-02-28T10:00:00.000Z', graceEndsAt: '2027-03-07T10:00:00.000Z' });
+    const at = (d: string) => installmentState('2026-12-31T10:00:00.000Z', null, new Date(d));
+    expect([at('2027-02-28T09:00:00Z'), at('2027-03-01T00:00:00Z'), at('2027-03-08T00:00:00Z')]).toEqual(['waiting', 'grace', 'overdue']);
+    expect(installmentState('2020-01-01T00:00:00.000Z', '2020-01-02T00:00:00.000Z', new Date())).toBe('complete');
   });
 });

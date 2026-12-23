@@ -172,6 +172,19 @@ export function HomePage() {
         </ul>
       </Section>
 
+      <section aria-labelledby="representative-title" className="bg-gold-100">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-6 px-5 py-12 sm:px-8">
+          <div className="max-w-2xl">
+            <h2 id="representative-title" className="text-2xl font-semibold sm:text-3xl">{d.representative.teaser.title}</h2>
+            <p className="mt-3 leading-relaxed text-ink">{d.representative.teaser.text}</p>
+          </div>
+          <ButtonLink to={localePath(locale, 'representative')} variant="primary" size="lg">
+            {d.representative.teaser.cta}
+            <ArrowRight className="h-5 w-5" aria-hidden="true" />
+          </ButtonLink>
+        </div>
+      </section>
+
       <CommunityMembers />
       <FounderBand />
       <Testimonials />

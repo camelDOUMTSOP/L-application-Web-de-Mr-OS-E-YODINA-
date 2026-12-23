@@ -23,6 +23,8 @@ export function Header() {
     { to: localePath(locale, 'about'), label: d.layout.nav.about },
     { to: localePath(locale, 'domains'), label: d.layout.nav.domains },
     { to: localePath(locale, 'programs'), label: d.layout.nav.programs },
+    // Le bandeau d'ordinateur est déjà plein : cette page y est accessible par l'accueil et le pied de page.
+    { to: localePath(locale, 'representative'), label: d.layout.nav.representative, mobileOnly: true },
     { to: `${localePath(locale)}#testimonials`, label: d.layout.nav.testimonials, hash: true },
     { to: localePath(locale, 'contact'), label: d.layout.nav.contact },
   ];
@@ -76,7 +78,7 @@ export function Header() {
 
         <nav aria-label={d.layout.primaryNav} className="hidden xl:block">
           <ul className="flex items-center gap-0.5">
-            {items.map((it) => (
+            {items.filter((it) => !it.mobileOnly).map((it) => (
               <li key={it.to}>
                 {it.hash ? (
                   <Link to={it.to} className={`${linkBase} text-ink hover:text-sky-700`}>

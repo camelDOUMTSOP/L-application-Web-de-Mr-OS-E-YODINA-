@@ -28,6 +28,7 @@ export function Footer() {
               { to: localePath(locale, 'about'), label: nav.about },
               { to: localePath(locale, 'domains'), label: nav.domains },
               { to: localePath(locale, 'programs'), label: nav.programs },
+              { to: localePath(locale, 'representative'), label: nav.representative },
               { to: `${localePath(locale)}#testimonials`, label: nav.testimonials },
               { to: localePath(locale, 'contact'), label: nav.contact },
               { to: localePath(locale, 'join'), label: d.layout.footer.join },

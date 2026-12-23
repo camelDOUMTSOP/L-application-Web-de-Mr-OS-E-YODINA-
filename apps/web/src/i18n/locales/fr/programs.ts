@@ -6,7 +6,7 @@ export const programs = {
   },
   freeBanner: {
     title: 'Gratuit, clair et sans surprise',
-    text: 'Aucun paiement n’est demandé pour vous inscrire ni pour accéder à ces accompagnements. Si des services payants devaient être proposés un jour, ils seraient clairement identifiés et séparés de l’offre gratuite.',
+    text: 'Aucun paiement n’est demandé pour vous inscrire ni pour accéder à ces accompagnements. Seul le mandat de représentant officiel, facultatif, comporte des frais ; ses conditions sont présentées sur une page séparée.',
   },
   coversLabel: 'Ce que couvre cet accompagnement',
   join: 'Rejoindre YODINA',

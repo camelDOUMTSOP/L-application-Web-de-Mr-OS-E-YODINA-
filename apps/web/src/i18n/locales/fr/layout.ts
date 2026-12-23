@@ -4,6 +4,7 @@ export const layout = {
     about: 'À propos',
     domains: 'Nos objectifs',
     programs: 'Nos accompagnements',
+    representative: 'Devenir représentant',
     testimonials: 'Témoignages',
     contact: 'Contact',
   },

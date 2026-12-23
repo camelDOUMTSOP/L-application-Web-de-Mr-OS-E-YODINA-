@@ -25,6 +25,11 @@ export const seo: Dict['seo'] = {
       description:
         'Three free programmes: personal development, business and entrepreneurship, digital and technology. Free registration to the YODINA community.',
     },
+    representative: {
+      title: 'Become an official representative | YODINA',
+      description:
+        'The official YODINA representative mandate in your city or country: responsibilities, benefits, representation fee and refunds.',
+    },
     join: {
       title: 'Join YODINA — Free registration',
       description:

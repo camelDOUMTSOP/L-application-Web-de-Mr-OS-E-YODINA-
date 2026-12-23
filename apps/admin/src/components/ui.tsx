@@ -1,6 +1,7 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
 import { AlertTriangle, Inbox, Loader2 } from 'lucide-react';
 import { useDict, format } from '../i18n';
+import type { InstallmentState } from '@yodina/shared';
 import type { ApiError } from '../lib/api';
 
 export const inputClass =
@@ -61,6 +62,8 @@ export const contactTone = (s: string): Tone =>
 export const testimonialTone = (s: string): Tone =>
   s === 'published' ? 'good' : s === 'rejected' ? 'bad' : s === 'pending' ? 'warn' : 'neutral';
 
+export const installmentTone = (s: InstallmentState): Tone =>
+  s === 'complete' ? 'good' : s === 'overdue' ? 'bad' : s === 'grace' ? 'warn' : 'neutral';
 export const paymentTone = (s: string): Tone =>
   s === 'PAID' ? 'good' : s === 'FAILED' ? 'bad' : s === 'PENDING' ? 'warn' : s === 'REFUNDED' ? 'info' : 'neutral';
 

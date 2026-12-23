@@ -4,7 +4,7 @@ import { fakeTurnstile } from './public.helpers';
 
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
-for (const path of ['/fr/', '/en/', '/fr/about', '/fr/domains', '/fr/programs', '/fr/contact', '/fr/join', '/fr/privacy', '/en/terms']) {
+for (const path of ['/fr/', '/en/', '/fr/about', '/fr/domains', '/fr/programs', '/fr/representative', '/fr/contact', '/fr/join', '/fr/privacy', '/en/terms']) {
   test(`accessibilité WCAG 2.2 AA : ${path}`, async ({ page }) => {
     await fakeTurnstile(page);
     await page.goto(path);
@@ -31,7 +31,7 @@ async function sizedTurnstile(page: Page) {
   );
 }
 
-for (const path of ['/fr/', '/fr/about', '/fr/domains', '/fr/programs', '/fr/contact', '/fr/join', '/en/contact', '/en/join', '/fr/privacy']) {
+for (const path of ['/fr/', '/fr/about', '/fr/domains', '/fr/programs', '/fr/representative', '/en/representative', '/fr/contact', '/fr/join', '/en/contact', '/en/join', '/fr/privacy']) {
   test(`pas de débordement horizontal : ${path}`, async ({ page }) => {
     await sizedTurnstile(page);
     await page.goto(path);

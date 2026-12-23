@@ -8,7 +8,7 @@ export const programs: Dict['programs'] = {
   },
   freeBanner: {
     title: 'Free, clear and no surprises',
-    text: 'No payment is requested to register or to access these programmes. If paid services were ever offered, they would be clearly identified and kept separate from the free offer.',
+    text: 'No payment is requested to register or to access these programmes. Only the optional official representative mandate carries a fee; its terms are presented on a separate page.',
   },
   coversLabel: 'What this programme covers',
   join: 'Join YODINA',

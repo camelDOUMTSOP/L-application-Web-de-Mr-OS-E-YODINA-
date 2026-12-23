@@ -29,6 +29,7 @@ import {
   getSuccessfulPayment,
   insertRefund,
   listOffers,
+  listRepresentativePayments,
   listTransactions,
   pageTransactions,
   updateOffer,
@@ -164,13 +165,14 @@ function parseFinance(query: Record<string, string | undefined>) {
 
 adminRoutes.get('/finance', requireRole('manager'), async (c) => {
   const db = c.env.DB;
-  const [offers, totals, counts, notificationsToCheck] = await Promise.all([
+  const [offers, totals, counts, notificationsToCheck, representatives] = await Promise.all([
     listOffers(db),
     financeTotals(db),
     financeCounts(db),
     countNotificationsToCheck(db),
+    listRepresentativePayments(db),
   ]);
-  return c.json<FinanceSummary>({ offers, providerReady: isProviderReady(c.env), totals, counts, notificationsToCheck });
+  return c.json<FinanceSummary>({ offers, providerReady: isProviderReady(c.env), totals, counts, notificationsToCheck, representatives });
 });
 
 adminRoutes.get('/finance/transactions', requireRole('manager'), async (c) => {

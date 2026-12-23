@@ -1,6 +1,8 @@
 import {
   PAID_OFFERS,
   PAYMENT_STATUSES,
+  installmentState,
+  secondInstallmentDates,
   type AdminOffer,
   type AdminTransaction,
   type Currency,
@@ -9,6 +11,7 @@ import {
   type PaidOffer,
   type Paginated,
   type PaymentStatus,
+  type RepresentativePayments,
 } from '@yodina/shared';
 import { newId, nowIso } from '../lib/ids';
 
@@ -74,6 +77,25 @@ export async function financeCounts(db: D1Database): Promise<Record<PaymentStatu
   return counts;
 }
 
+/** Un versement remboursé ne compte plus. Les dossiers incomplets, du plus ancien au plus récent, passent en premier. */
+export async function listRepresentativePayments(db: D1Database, now = new Date()): Promise<RepresentativePayments[]> {
+  const { results } = await db
+    .prepare(
+      `SELECT * FROM (
+         SELECT m.id AS memberId, m.full_name AS memberName,
+                MIN(CASE WHEN o.installment = 1 THEN p.verified_at END) AS firstPaidAt,
+                MIN(CASE WHEN o.installment = 2 THEN p.verified_at END) AS secondPaidAt
+         FROM payments p JOIN orders o ON o.id = p.order_id
+         JOIN members m ON m.id = o.member_id AND m.deleted_at IS NULL
+         LEFT JOIN refunds r ON r.payment_id = p.id
+         WHERE o.offer_code = 'representative' AND p.status = 'SUCCESS' AND r.id IS NULL
+         GROUP BY m.id, m.full_name)
+       WHERE firstPaidAt IS NOT NULL ORDER BY secondPaidAt IS NOT NULL, firstPaidAt LIMIT 200`,
+    )
+    .all<Pick<RepresentativePayments, 'memberId' | 'memberName' | 'firstPaidAt' | 'secondPaidAt'>>();
+  return results.map((r) => ({ ...r, ...secondInstallmentDates(r.firstPaidAt), state: installmentState(r.firstPaidAt, r.secondPaidAt, now) }));
+}
+
 export async function countNotificationsToCheck(db: D1Database): Promise<number> {
   const r = await db
     .prepare("SELECT COUNT(*) AS n FROM webhook_events WHERE outcome IN ('received', 'verification_pending', 'rejected')")
@@ -99,7 +121,7 @@ function where(f: FinanceFilters): { sql: string; params: unknown[] } {
   return { sql: w.length ? `WHERE ${w.join(' AND ')}` : '', params };
 }
 
-const SELECT_SQL = `SELECT o.id AS orderId, p.id AS paymentId, m.id AS memberId, m.full_name AS memberName, o.offer_code AS offerCode,
+const SELECT_SQL = `SELECT o.id AS orderId, p.id AS paymentId, m.id AS memberId, m.full_name AS memberName, o.offer_code AS offerCode, o.installment AS installment,
   ${STATUS_SQL} AS status, o.currency AS currency, o.amount_minor AS amountMinor, p.charged_minor AS chargedMinor,
   p.fee_minor AS feeMinor, p.net_minor AS netMinor, r.amount_minor AS refundedMinor, r.reason AS refundReason,
   p.country AS country, p.network AS network, p.provider_txn_id AS transactionRef, p.receipt_number AS receiptNumber,

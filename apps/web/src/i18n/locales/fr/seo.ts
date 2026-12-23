@@ -23,6 +23,11 @@ export const seo = {
       description:
         'Trois accompagnements gratuits : développement personnel, business et entrepreneuriat, digital et technologie. Inscription gratuite à la communauté YODINA.',
     },
+    representative: {
+      title: 'Devenir représentant officiel | YODINA',
+      description:
+        'Le mandat de représentant officiel de YODINA dans votre ville ou votre pays : responsabilités, avantages, frais de représentation et remboursement.',
+    },
     join: {
       title: 'Rejoindre YODINA — Inscription gratuite',
       description:

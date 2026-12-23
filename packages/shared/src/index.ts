@@ -6,3 +6,4 @@ export * from './admin-schemas.js';
 export * from './errors.js';
 export * from './contacts.js';
 export * from './payments.js';
+export * from './representative.js';

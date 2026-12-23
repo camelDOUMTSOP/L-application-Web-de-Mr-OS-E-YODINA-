@@ -214,7 +214,8 @@ export const legal: LegalDict = {
         title: '4. Free of charge',
         paragraphs: [
           'Registration with YODINA and the three programmes presented as free (personal development, business and entrepreneurship, digital and technology) are free. No payment may be required to access them.',
-          'If paid services were offered later, they would be clearly identified, announced with their price, and kept separate from the free offer.',
+          'The official representative mandate is optional and carries a representation fee. Its price, due dates and refund conditions are shown on the “Become a representative” page and communicated before any payment. This fee does not guarantee income, employment or financial profit.',
+          'If other paid services were offered later, they would be clearly identified, announced with their price, and kept separate from the free offer.',
         ],
         items: [],
         after: [],

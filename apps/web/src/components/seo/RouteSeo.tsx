@@ -10,6 +10,7 @@ const PAGE_KEYS = {
   about: 'about',
   domains: 'domains',
   programs: 'programs',
+  representative: 'representative',
   join: 'join',
   'join/confirmation': 'confirmation',
   contact: 'contact',

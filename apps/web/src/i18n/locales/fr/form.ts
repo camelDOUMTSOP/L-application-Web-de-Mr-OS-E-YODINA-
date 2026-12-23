@@ -155,6 +155,8 @@ export const form = {
       badge: 'Question finale obligatoire',
       legend: 'SOUHAITEZ-VOUS REPRÉSENTER NOTRE COMMUNAUTÉ YODINA DANS VOTRE PAYS OU DANS VOTRE VILLE ?',
       note: 'Cette réponse ne constitue pas une nomination automatique. La désignation d’un représentant doit être validée par l’administration de YODINA.',
+      feeNote: 'L’inscription reste gratuite. Le mandat de représentant officiel comporte des frais.',
+      feeLink: 'Lire les conditions du mandat',
     },
     representation: {
       title: 'Parlez-nous de votre projet de représentation',

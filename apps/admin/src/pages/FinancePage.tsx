@@ -1,9 +1,10 @@
 import { useState, type FormEvent } from 'react';
-import { useSearchParams } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import { Download } from 'lucide-react';
 import {
   CURRENCIES,
   PAYMENT_STATUSES,
+  installmentAmounts,
   type AdminOffer,
   type AdminTransaction,
   type Currency,
@@ -17,13 +18,13 @@ import { formatDate, formatMoney, parseMoney, todayStamp } from '../lib/format';
 import { useSession } from '../session';
 import { DeniedScreen } from '../components/Denied';
 import {
-  Badge, Button, Card, EmptyState, ErrorBox, Field, LiveRegion, Loading, Notice, PageHeader, Pagination, inputClass, paymentTone,
+  Badge, Button, Card, EmptyState, ErrorBox, Field, LiveRegion, Loading, Notice, PageHeader, Pagination, inputClass, installmentTone, paymentTone,
 } from '../components/ui';
 
 const PAGE_SIZE = 25;
 type Feedback = { tone: 'success' | 'error'; text: string } | null;
 
-/** Prix et ouverture du paiement « distributeur » (propriétaire uniquement). */
+/** Prix et ouverture du mandat de représentant (propriétaire uniquement). */
 function OfferCard({ offer, ready, onSaved }: { offer: AdminOffer; ready: boolean; onSaved: (f: Feedback) => void }) {
   const d = useDict();
   const locale = useLocale();
@@ -34,6 +35,9 @@ function OfferCard({ offer, ready, onSaved }: { offer: AdminOffer; ready: boolea
   const [enabled, setEnabled] = useState(offer.enabled);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+
+  const total = parseMoney(price);
+  const [first, second] = installmentAmounts(total ?? 0);
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
@@ -79,6 +83,11 @@ function OfferCard({ offer, ready, onSaved }: { offer: AdminOffer; ready: boolea
               </select>
             </Field>
           </div>
+          {total !== null && currency && (
+            <p className="text-sm text-ink-soft" data-testid="offer-installments">
+              {format(t.installments, { first: formatMoney(first, currency, locale), second: formatMoney(second, currency, locale) })}
+            </p>
+          )}
           <label className="flex min-h-11 items-center gap-3 text-sm font-medium">
             <input
               type="checkbox" className="size-5 accent-navy" data-testid="offer-enabled" checked={enabled}
@@ -229,6 +238,33 @@ export default function FinancePage() {
               <OfferCard key={`${o.code}-${o.updatedAt}`} offer={o} ready={s.providerReady} onSaved={refresh} />
             ))}
           </div>
+
+          <Card aria-labelledby="representatives-title" data-testid="representatives">
+            <h2 id="representatives-title" className="text-lg font-semibold">{t.representatives.title}</h2>
+            {s.representatives.length === 0 && <p className="mt-3 text-ink-soft">{t.representatives.empty}</p>}
+            <ul className="mt-2 divide-y divide-line">
+              {s.representatives.map((r) => {
+                const date = (iso: string) => ({ date: formatDate(iso, locale) });
+                const next = {
+                  complete: format(t.representatives.second, date(r.secondPaidAt ?? '')),
+                  waiting: format(t.representatives.due, date(r.dueAt)),
+                  grace: format(t.representatives.grace, date(r.graceEndsAt)),
+                  overdue: format(t.representatives.overdue, date(r.graceEndsAt)),
+                }[r.state];
+                return (
+                  <li key={r.memberId} className="flex flex-wrap items-center justify-between gap-3 py-3">
+                    <div>
+                      <Link to={`/members/${r.memberId}`} className="inline-flex min-h-11 items-center font-semibold text-navy underline underline-offset-4">
+                        {r.memberName}
+                      </Link>
+                      <p className="text-sm text-ink-soft">{format(t.representatives.first, date(r.firstPaidAt))} · {next}</p>
+                    </div>
+                    <Badge tone={installmentTone(r.state)}>{t.representatives.states[r.state]}</Badge>
+                  </li>
+                );
+              })}
+            </ul>
+          </Card>
         </div>
       )}
 
@@ -268,7 +304,7 @@ export default function FinancePage() {
               <li key={paymentId ?? x.orderId} className="rounded-2xl border border-line bg-white p-4 shadow-card" data-testid="transaction">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
-                    <p className="font-semibold text-navy">{money(x.amountMinor, x.currency)} · {label(d.codes.offer, x.offerCode)}</p>
+                    <p className="font-semibold text-navy">{money(x.amountMinor, x.currency)} · {label(d.codes.offer, x.offerCode)} · {format(t.installment, { n: x.installment })}</p>
                     <p className="text-sm text-ink-soft">{x.memberName ?? t.unknownMember} · {formatDate(x.createdAt, locale, true)}</p>
                   </div>
                   <Badge tone={paymentTone(x.status)}>{label(d.codes.paymentStatus, x.status)}</Badge>

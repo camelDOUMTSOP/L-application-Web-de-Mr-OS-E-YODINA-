@@ -43,6 +43,14 @@ export const PAGE_PHOTOS = {
     p('competences-ordinateur'),
     p('marche-entrepreneur'),
   ],
+  representative: [
+    p('engagement-poignee-de-main'),
+    p('communaute-escaliers'),
+    p('reseau-visioconference'),
+    p('solidarite-mains'),
+    p('mentorat'),
+    p('equipe-bureau'),
+  ],
   contact: [
     p('reseau-visioconference'),
     p('equipe-bureau'),

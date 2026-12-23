@@ -205,6 +205,16 @@ describe('notifications SasPay : route /api/webhooks/saspay', () => {
   });
 });
 
+const MEMBER = {
+  id: '', member_code: '', full_name: 'Membre Fictif', email: '', email_normalized: '', country: 'CD', city: 'Beni', whatsapp_e164: '+243000000000',
+  profession: 'student', main_objective: 'network', experience_level: 'beginner', weekly_availability: 'lt2', twelve_month_goal: 'x',
+  engagement_level: 'discover', representation_interest: 'yes_city', terms_accepted_at: 'x', privacy_accepted_at: 'x', age_confirmed_at: 'x',
+  legal_version: 'x', created_at: 'x', updated_at: 'x',
+};
+const memberCols = Object.keys(MEMBER).join(',');
+const memberValues = (x: string) =>
+  Object.values({ ...MEMBER, id: `rep-${x}`, member_code: `YOD-REP${x}`, email: `rep-${x}@example.test`, email_normalized: `rep-${x}@example.test` });
+
 describe('finances (administration)', () => {
   const H = { 'X-Requested-With': 'yodina-admin' };
   const asRole = async (role: string, over: Partial<Env> = {}) => {
@@ -230,18 +240,18 @@ describe('finances (administration)', () => {
     const manager = await asRole('manager');
     expect((await call(manager, '/api/admin/finance')).status).toBe(200);
     const offer = { amountMinor: 5000, currency: 'USD', enabled: false };
-    expect((await call(manager, '/api/admin/finance/offers/distributor', { method: 'PATCH', body: offer, headers: H })).status).toBe(403);
+    expect((await call(manager, '/api/admin/finance/offers/representative', { method: 'PATCH', body: offer, headers: H })).status).toBe(403);
     expect((await call(manager, `/api/admin/finance/payments/${id}/refund`, { body: { amountMinor: 100, reason: 'Erreur' }, headers: H })).status).toBe(403);
   });
 
   it('refuse d’ouvrir le paiement sans prix ou sans SasPay configuré, et ne rend jamais l’adhésion payante', async () => {
     const owner = await asRole('owner');
     const patch = (e: Env, code: string, body: unknown) => call(e, `/api/admin/finance/offers/${code}`, { method: 'PATCH', body, headers: H });
-    expect((await patch(owner, 'distributor', { amountMinor: null, currency: null, enabled: true })).status).toBe(400);
+    expect((await patch(owner, 'representative', { amountMinor: null, currency: null, enabled: true })).status).toBe(400);
     const priced = { amountMinor: 5000, currency: 'USD', enabled: true };
-    expect((await patch(await asRole('owner', { SASPAY_API_KEY: undefined }), 'distributor', priced)).status).toBe(409);
+    expect((await patch(await asRole('owner', { SASPAY_API_KEY: undefined }), 'representative', priced)).status).toBe(409);
     expect((await patch(owner, 'membership', priced)).status).toBe(404);
-    const ok = await patch(owner, 'distributor', priced);
+    const ok = await patch(owner, 'representative', priced);
     expect(ok.status).toBe(200);
     expect(await ok.json()).toMatchObject({ amountMinor: 5000, currency: 'USD', enabled: true });
   });
@@ -279,5 +289,30 @@ describe('finances (administration)', () => {
     await post(body, signedHeaders(body));
     const s = (await (await call(await asRole('manager'), '/api/admin/finance')).json()) as { notificationsToCheck: number };
     expect(s.notificationsToCheck).toBe(1);
+  });
+
+  it('suit les deux tranches et publie le prix sans jamais ouvrir le paiement sans SasPay', async () => {
+    await db.batch([
+      db.prepare("UPDATE offers SET amount_minor = 15000, currency = 'USD', enabled = 1 WHERE code = 'representative'"),
+      ...['a', 'b', 'c', 'd'].map((x) =>
+        db.prepare(`INSERT OR IGNORE INTO members (${memberCols}) VALUES (${memberCols.split(',').map(() => '?').join(',')})`).bind(...memberValues(x)),
+      ),
+      ...([['a', 1, 1], ['b', 1, 63], ['c', 1, 90], ['d', 1, 90], ['d', 2, 40]] as const).flatMap(([m, n, days]) => {
+        const at = new Date(Date.now() - days * 86_400_000).toISOString();
+        return [
+          db.prepare("INSERT INTO orders (id, member_id, offer_code, installment, amount_minor, currency, status, created_at, updated_at) VALUES (?1,?2,'representative',?3,7500,'USD','PAID',?4,?4)").bind(`o-${m}${n}`, `rep-${m}`, n, at),
+          db.prepare("INSERT INTO payments (id, order_id, provider_txn_id, status, charged_minor, net_minor, fee_minor, currency, verified_at, created_at, updated_at) VALUES (?1,?2,?1,'SUCCESS',7500,7500,0,'USD',?3,?3,?3)").bind(`p-${m}${n}`, `o-${m}${n}`, at),
+        ];
+      }),
+    ]);
+    const s = (await (await call(await asRole('manager'), '/api/admin/finance')).json()) as { representatives: { memberId: string; state: string }[] };
+    const states = Object.fromEntries(s.representatives.map((r) => [r.memberId, r.state]));
+    expect(states).toMatchObject({ 'rep-a': 'waiting', 'rep-c': 'overdue', 'rep-d': 'complete' });
+    expect(['waiting', 'grace']).toContain(states['rep-b']); // selon la longueur des mois
+    expect(s.representatives.at(-1)!.memberId).toBe('rep-d');
+
+    const read = async (e: Env) => (await call(e, '/api/offers/representative')).json();
+    expect(await read(env)).toEqual({ amountMinor: 15000, currency: 'USD', open: true });
+    expect(await read(baseEnv(db))).toMatchObject({ open: false });
   });
 });

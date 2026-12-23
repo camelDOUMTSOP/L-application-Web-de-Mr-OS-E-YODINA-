@@ -5,7 +5,7 @@ import {
   REPRESENTATION_POSITIVE,
 } from '@yodina/shared';
 import { Info } from 'lucide-react';
-import { useDict } from '../../../i18n';
+import { localePath, useDict, useLocale } from '../../../i18n';
 import { Combobox } from '../../../components/forms/Combobox';
 import {
   ChoiceGroup,
@@ -19,7 +19,9 @@ import { useCountries } from '../countries';
 import type { StepProps } from './types';
 
 export function StepEngagement({ values, set, err }: StepProps) {
-  const d = useDict().form;
+  const site = useDict();
+  const locale = useLocale();
+  const d = site.form;
   const f = d.fields;
   const rep = f.representation;
   const { countryOptions } = useCountries();
@@ -80,6 +82,19 @@ export function StepEngagement({ values, set, err }: StepProps) {
         <p className="mt-4 flex gap-2 rounded-xl bg-white p-3 text-sm text-ink" data-testid="representation-note">
           <Info aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-sky-700" />
           <span>{f.representationInterest.note}</span>
+        </p>
+        <p className="mt-2 px-3 text-sm text-ink">
+          {f.representationInterest.feeNote}{' '}
+          <a
+            href={localePath(locale, 'representative')}
+            target="_blank"
+            rel="noopener"
+            className="inline-flex min-h-11 items-center font-semibold text-sky-700 underline underline-offset-4"
+            data-testid="representation-terms"
+          >
+            {f.representationInterest.feeLink}
+            <span className="sr-only"> {site.layout.contacts.opensNewTab}</span>
+          </a>
         </p>
 
         {positive ? (

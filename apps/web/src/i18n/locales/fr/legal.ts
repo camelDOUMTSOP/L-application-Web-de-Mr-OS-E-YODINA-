@@ -244,7 +244,8 @@ export const legal: LegalDict = {
         title: '4. Gratuité',
         paragraphs: [
           'L’inscription à YODINA et les trois accompagnements présentés comme gratuits (développement personnel, business et entrepreneuriat, digital et technologie) sont gratuits. Aucun paiement ne peut être exigé pour y accéder.',
-          'Si des services payants étaient proposés ultérieurement, ils seraient clairement identifiés, annoncés avec leur prix, et séparés de l’offre gratuite.',
+          'Le mandat de représentant officiel est facultatif et comporte des frais de représentation. Son prix, ses échéances et ses conditions de remboursement sont indiqués sur la page « Devenir représentant » et communiqués avant tout paiement. Ces frais ne garantissent ni revenus, ni emploi, ni bénéfices financiers.',
+          'Si d’autres services payants étaient proposés ultérieurement, ils seraient clairement identifiés, annoncés avec leur prix, et séparés de l’offre gratuite.',
         ],
         items: [],
         after: [],
