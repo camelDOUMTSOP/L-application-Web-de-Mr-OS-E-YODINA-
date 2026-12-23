@@ -77,7 +77,7 @@ export const representative: Dict['representative'] = {
     items: [
       { title: 'Register for free', text: 'At the last question of the form, say that you would like to represent YODINA and present your project.' },
       { title: 'YODINA reviews your application', text: 'Answering “yes” is not an appointment: YODINA’s administration decides.' },
-      { title: 'You receive the terms', text: 'Payment and refund terms are clearly communicated to you before any payment.' },
+      { title: 'Accepted? You receive your link', text: 'You only pay once you have been accepted. A personal link restates the terms before any payment.' },
     ],
   },
   cta: { title: 'Ready to represent YODINA?', text: 'Submitting your application is free and is part of your registration.' },

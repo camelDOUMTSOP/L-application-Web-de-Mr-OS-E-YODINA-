@@ -75,7 +75,7 @@ export const representative = {
     items: [
       { title: 'Inscrivez-vous gratuitement', text: 'À la dernière question du formulaire, indiquez que vous souhaitez représenter YODINA et présentez votre projet.' },
       { title: 'YODINA étudie votre candidature', text: 'Répondre « oui » n’est pas une nomination : c’est l’administration de YODINA qui décide.' },
-      { title: 'Vous recevez les modalités', text: 'Les modalités de paiement et de remboursement vous sont communiquées clairement avant tout versement.' },
+      { title: 'Accepté ? Vous recevez votre lien', text: 'Vous ne payez qu’après avoir été accepté. Un lien personnel vous rappelle les conditions avant tout versement.' },
     ],
   },
   cta: { title: 'Prêt à représenter YODINA ?', text: 'Le dépôt de votre candidature est gratuit et se fait avec votre inscription.' },

@@ -154,3 +154,23 @@ export async function insertRefund(db: D1Database, paymentId: string, amountMino
     .run();
   return (res.meta?.changes ?? 0) > 0;
 }
+
+export interface Receipt {
+  receiptNumber: string;
+  installment: number;
+  currency: string;
+  amountMinor: number;
+  feeMinor: number;
+  chargedMinor: number;
+  paidAt: string;
+}
+export async function getReceipt(db: D1Database, transactionId: string): Promise<Receipt | null> {
+  return db
+    .prepare(
+      `SELECT p.receipt_number AS receiptNumber, o.installment AS installment, p.currency AS currency, o.amount_minor AS amountMinor,
+              p.fee_minor AS feeMinor, p.charged_minor AS chargedMinor, p.verified_at AS paidAt
+       FROM payments p JOIN orders o ON o.id = p.order_id WHERE p.provider_txn_id = ?1`,
+    )
+    .bind(transactionId)
+    .first<Receipt>();
+}

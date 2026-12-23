@@ -11,7 +11,7 @@ export type AuditAction =
   | 'testimonial.update'
   | 'finance.export'
   | 'offer.update'
-  | 'payment.refund';
+  | 'payment.refund' | 'payment.link';
 
 /** Écrit une entrée d'audit. `metadata` ne doit contenir aucune donnée personnelle superflue. */
 export async function writeAudit(

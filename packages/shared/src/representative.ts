@@ -1,3 +1,6 @@
+import { z } from 'zod';
+import { LOCALES } from './options.js';
+
 /** Conditions du mandat de représentant officiel, fixées par YODINA. Le prix total est modifiable dans l'administration. */
 export const REPRESENTATIVE_TERMS = {
   defaultAmountMinor: 15_000,
@@ -53,4 +56,39 @@ export interface RepresentativePayments {
   dueAt: string;
   graceEndsAt: string;
   state: InstallmentState;
+}
+
+/** Lien personnel envoyé au candidat accepté. */
+export const paymentTokenSchema = z.object({ token: z.string().min(20).max(128) });
+export const checkoutSchema = paymentTokenSchema.extend({
+  locale: z.enum(LOCALES),
+  termsAccepted: z.literal(true),
+});
+
+/**
+ * paid = réglée · due = à payer maintenant · later = après la 1re tranche ·
+ * review = argent signalé par SasPay mais à vérifier par YODINA · expired = délai de la 2e tranche dépassé
+ */
+export type InstallmentStatus = 'paid' | 'due' | 'later' | 'review' | 'expired';
+
+export interface PaymentPageState {
+  memberCode: string;
+  /** Vrai si le paiement est ouvert par YODINA et relié à SasPay. */
+  open: boolean;
+  currency: string;
+  totalMinor: number;
+  installments: {
+    number: 1 | 2;
+    amountMinor: number;
+    status: InstallmentStatus;
+    paidAt: string | null;
+    receiptNumber: string | null;
+    dueAt: string | null;
+  }[];
+}
+
+export interface PaymentLinkResponse {
+  url: string;
+  /** Faux si un e-mail identique vient déjà de partir. */
+  emailQueued: boolean;
 }

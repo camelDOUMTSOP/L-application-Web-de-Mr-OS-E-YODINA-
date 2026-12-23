@@ -172,6 +172,20 @@ export const fr = {
     confirmStatus: 'Statut : {from} → {to}',
     confirmRepresentation: 'Représentation : {from} → {to}',
     confirmNote: 'La note interne sera mise à jour.',
+    confirmPaymentLink: 'Si le paiement est ouvert, le candidat recevra son lien de paiement par e-mail.',
+    paymentLink: {
+      title: 'Paiement du mandat',
+      intro: 'Candidat accepté : envoyez-lui son lien personnel. Le même lien sert pour les deux tranches.',
+      send: 'Envoyer le lien de paiement',
+      sent: 'E-mail envoyé. Vous pouvez aussi partager ce lien par WhatsApp.',
+      recent: 'Un e-mail est déjà parti il y a moins de 10 minutes. Vous pouvez partager ce lien par WhatsApp.',
+      link: 'Lien personnel du candidat',
+      copy: 'Copier',
+      copied: 'Lien copié.',
+      whatsapp: 'Ouvrir WhatsApp',
+      message: 'Bonjour, YODINA a accepté votre candidature de représentant officiel. Voici votre lien personnel pour voir les conditions et payer : {url}',
+      closed: 'Le paiement n’est pas encore ouvert. Ouvrez-le d’abord dans Finances.',
+    },
     saving: 'Enregistrement…',
   },
   messages: {
@@ -306,6 +320,7 @@ export const fr = {
       'finance.export': 'Export des finances',
       'offer.update': 'Prix ou ouverture du paiement',
       'payment.refund': 'Remboursement enregistré',
+      'payment.link': 'Lien de paiement envoyé',
     } as Record<string, string>,
   },
   codes: {

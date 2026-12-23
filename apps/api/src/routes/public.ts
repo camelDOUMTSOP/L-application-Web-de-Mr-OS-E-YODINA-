@@ -3,7 +3,9 @@ import {
   LOCALES,
   contactSchema,
   fieldErrors,
+  checkoutSchema,
   marketingTokenSchema,
+  paymentTokenSchema,
   registrationSchema,
   type Locale,
   type PublicOffer,
@@ -20,7 +22,8 @@ import { listPublished } from '../repositories/testimonials';
 import { setMarketingConfirmed, setMarketingUnsubscribed } from '../repositories/members';
 import { registerMember } from '../services/registration';
 import { processOutbox, verifyMarketingToken } from '../services/email';
-import { handleSasPayNotification, isProviderReady } from '../services/sasPayPayments';
+import { handleSasPayNotification } from '../services/sasPayPayments';
+import { isPaymentOpen, paymentPageState, startCheckout } from '../services/representativePayment';
 
 export const publicRoutes = new Hono<AppBindings>();
 
@@ -41,8 +44,24 @@ publicRoutes.get('/offers/representative', async (c) => {
   return c.json<PublicOffer>({
     amountMinor: offer?.amountMinor ?? null,
     currency: offer?.currency ?? null,
-    open: offer?.enabled === true && isProviderReady(c.env),
+    open: await isPaymentOpen(c.env),
   });
+});
+
+/** Page personnelle du candidat accepté. Le jeton est dans le corps, jamais dans l'adresse. */
+publicRoutes.post('/representative/payment', rateLimit('payment'), requireTrustedWrite, async (c) => {
+  const parsed = paymentTokenSchema.safeParse(await readJson(c));
+  if (!parsed.success) throw badRequest('invalid_token');
+  const state = await paymentPageState(c.env, parsed.data.token);
+  c.executionCtx.waitUntil(processOutbox(c.env)); // reçu éventuel
+  return c.json(state);
+});
+
+publicRoutes.post('/representative/checkout', rateLimit('checkout'), requireTrustedWrite, async (c) => {
+  const input = await readJson(c);
+  const parsed = checkoutSchema.safeParse(input);
+  if (!parsed.success) throw badRequest('validation_error', fieldErrors(parsed.error, input));
+  return c.json(await startCheckout(c.env, parsed.data.token, parsed.data.locale));
 });
 
 publicRoutes.post('/registrations', rateLimit('register'), requireTrustedWrite, async (c) => {
@@ -72,6 +91,7 @@ publicRoutes.post('/webhooks/saspay', async (c) => {
     if (outcome.reason === 'not_configured') return c.json({ ok: false }, 503);
     return c.json({ ok: false }, 403);
   }
+  if (outcome.kind === 'verified') c.executionCtx.waitUntil(processOutbox(c.env));
   if (outcome.kind === 'verification_pending') return c.json({ ok: false }, 503);
   return c.json({ ok: true });
 });

@@ -7,11 +7,12 @@ import {
   memberUpdateSchema,
   type AdminMemberDetail,
   type MemberStatus,
+  type PaymentLinkResponse,
   type RepresentationStatus,
 } from '@yodina/shared';
 import { format, label, useDict, useLocale } from '../i18n';
 import { useApi } from '../lib/useApi';
-import { ApiError, patchJson } from '../lib/api';
+import { ApiError, patchJson, postJson } from '../lib/api';
 import { countryName, formatDate, waLink } from '../lib/format';
 import { useSession } from '../session';
 import {
@@ -167,6 +168,7 @@ function ManagePanel({ member, onSaved }: { member: AdminMemberDetail; onSaved: 
             <ul className="mt-2 list-inside list-disc text-sm text-ink">
               {statusChanged && <li>{format(d.member.confirmStatus, { from: label(d.codes.memberStatus, member.status), to: label(d.codes.memberStatus, status) })}</li>}
               {repChanged && <li>{format(d.member.confirmRepresentation, { from: label(d.codes.representationStatus, member.representationStatus), to: label(d.codes.representationStatus, rep) })}</li>}
+              {repChanged && rep === 'approved' && <li>{d.member.confirmPaymentLink}</li>}
               {noteChanged && <li>{d.member.confirmNote}</li>}
             </ul>
             <div className="mt-3 flex flex-wrap gap-2">
@@ -187,7 +189,56 @@ function ManagePanel({ member, onSaved }: { member: AdminMemberDetail; onSaved: 
   );
 }
 
+function PaymentLinkPanel({ member }: { member: AdminMemberDetail }) {
+  const d = useDict();
+  const t = d.member.paymentLink;
+  const [res, setRes] = useState<PaymentLinkResponse | null>(null);
+  const [feedback, setFeedback] = useState<{ tone: 'success' | 'info' | 'error'; text: string } | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const send = async () => {
+    setBusy(true);
+    try {
+      const r = await postJson<PaymentLinkResponse>(`/members/${member.id}/payment-link`, {});
+      setRes(r);
+      setFeedback(r.emailQueued ? { tone: 'success', text: t.sent } : { tone: 'info', text: t.recent });
+    } catch (e) {
+      setFeedback({ tone: 'error', text: e instanceof ApiError && e.status === 409 ? t.closed : d.common.errorGeneric });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <Card aria-labelledby="paylink-title" data-testid="payment-link-panel">
+      <h2 id="paylink-title" className="text-lg font-semibold">{t.title}</h2>
+      <p className="mt-1 mb-3 text-sm text-ink-soft">{t.intro}</p>
+      <Button onClick={send} disabled={busy} data-testid="payment-link-send">{t.send}</Button>
+      <div className="mt-3">
+        <LiveRegion>{feedback && <Notice tone={feedback.tone}>{feedback.text}</Notice>}</LiveRegion>
+      </div>
+      {res && (
+        <div className="mt-3 space-y-3">
+          <Field id="paylink-url" label={t.link}>
+            <input id="paylink-url" readOnly className={inputClass} value={res.url} onFocus={(e) => e.target.select()} />
+          </Field>
+          <div className="flex flex-wrap gap-2">
+            <Button variant="secondary" onClick={() => void navigator.clipboard.writeText(res.url).then(() => setFeedback({ tone: 'success', text: t.copied }))}>
+              {t.copy}
+            </Button>
+            <a className={linkButtonClass} target="_blank" rel="noopener noreferrer" href={`${waLink(member.whatsapp)}?text=${encodeURIComponent(format(t.message, { url: res.url }))}`}>
+              <MessageCircle className="size-4" aria-hidden="true" />
+              {t.whatsapp}
+            </a>
+          </div>
+        </div>
+      )}
+    </Card>
+  );
+}
+
 export default function MemberDetailPage() {
+  const { canWrite } = useSession();
   const d = useDict();
   const locale = useLocale();
   const { id } = useParams();
@@ -318,6 +369,7 @@ export default function MemberDetailPage() {
 
         <div className="space-y-6">
           <ManagePanel member={m} onSaved={setMember} />
+          {canWrite && m.representationStatus === 'approved' && <PaymentLinkPanel member={m} />}
           <Card aria-labelledby="s-actions">
             <h2 id="s-actions" className="mb-3 text-lg font-semibold">
               {d.member.quickContact}

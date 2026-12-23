@@ -1,7 +1,7 @@
 import type { Locale } from '@yodina/shared';
 import { newId, nowIso } from '../lib/ids';
 
-export type OutboxType = 'registration_confirmation' | 'registration_duplicate' | 'marketing_optin' | 'contact_notification';
+export type OutboxType = 'registration_confirmation' | 'registration_duplicate' | 'marketing_optin' | 'contact_notification' | 'payment_link' | 'payment_receipt';
 
 export interface OutboxRow {
   id: string;
@@ -15,13 +15,13 @@ export interface OutboxRow {
 
 export function enqueueStatement(
   db: D1Database,
-  e: { type: OutboxType; to: string; memberId?: string; refId?: string; locale: Locale },
+  e: { id?: string; type: OutboxType; to: string; memberId?: string; refId?: string; locale: Locale },
 ): { id: string; stmt: D1PreparedStatement } {
-  const id = newId();
+  const id = e.id ?? newId(); // identifiant fixe = e-mail envoyé une seule fois
   const now = nowIso();
   const stmt = db
     .prepare(
-      'INSERT INTO email_outbox (id, type, to_email, member_id, ref_id, locale, status, attempts, next_attempt_at, created_at) VALUES (?1,?2,?3,?4,?5,?6,\'pending\',0,?7,?7)',
+      'INSERT OR IGNORE INTO email_outbox (id, type, to_email, member_id, ref_id, locale, status, attempts, next_attempt_at, created_at) VALUES (?1,?2,?3,?4,?5,?6,\'pending\',0,?7,?7)',
     )
     .bind(id, e.type, e.to, e.memberId ?? null, e.refId ?? null, e.locale, now);
   return { id, stmt };

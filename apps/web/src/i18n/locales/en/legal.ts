@@ -84,6 +84,7 @@ export const legal: LegalDict = {
         items: [
           'authorised YODINA staff (administrators with restricted, authenticated access);',
           'our technical service providers: Cloudflare (hosting of the site and API, database, network and Turnstile anti-bot check) and Resend (sending of confirmation and communication emails);',
+          'SasPay, our payment provider, only if you pay for a representative mandate: your name, email address and the amount. YODINA never receives your Mobile Money code or card details;',
           'the competent authorities, only where the law requires it.',
         ],
         after: [

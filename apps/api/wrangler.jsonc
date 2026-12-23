@@ -33,6 +33,8 @@
     "CF_ACCESS_AUD": "321ecf646ba8d2cd0a03852d8c89f9c073b0d6b00a8520943ea0bf3b38961ae1",
     "EMAIL_FROM": "YODINA <noreply@yodina.example>",
     "EMAIL_REPLY_TO": "contact@yodina.example",
+    // Paiement SasPay. Fermé tant que SASPAY_API_KEY et SASPAY_WEBHOOK_SECRET (secrets) ne sont pas enregistrés.
+    "SASPAY_API_BASE": "https://api.saspay.me/api/v1",
     "CONTACT_NOTIFY_EMAIL": "administration@yodina.example"
   }
   // Routes (après achat du domaine) :

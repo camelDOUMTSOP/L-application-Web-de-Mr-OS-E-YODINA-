@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { API, register, uniqueEmail } from './helpers';
 import { acceptConsents, fakeTurnstile, fillRest, fillStep1, next } from './public.helpers';
@@ -14,6 +15,40 @@ test('devenir représentant : conditions affichées, aucun bouton de paiement', 
   await expect(page.getByRole('main').getByRole('button', { name: /payer|paiement/i })).toHaveCount(0);
   await page.getByRole('main').getByRole('link', { name: 'Déposer ma candidature' }).first().click();
   await page.waitForURL('**/fr/join');
+});
+
+test('paiement du mandat : lien invalide refusé, conditions à accepter, retour confirmé', async ({ page }) => {
+  await page.goto('/fr/representative/payment');
+  await expect(page.getByTestId('payment-status')).toContainText('n’est pas valide');
+
+  // Réponses de l'API simulées : le vrai parcours serveur est couvert par les tests de l'API.
+  let paid = false;
+  const one = () => (paid ? { status: 'paid', paidAt: '2026-12-20T10:00:00Z', receiptNumber: 'REC-FICTIF' } : { status: 'due', paidAt: null, receiptNumber: null });
+  await page.route('**/api/representative/payment', (r) =>
+    r.fulfill({ json: { memberCode: 'YOD-FICTIF', open: true, currency: 'USD', totalMinor: 15000, installments: [
+      { number: 1, amountMinor: 7500, dueAt: null, ...one() },
+      { number: 2, amountMinor: 7500, status: paid ? 'due' : 'later', paidAt: null, receiptNumber: null, dueAt: paid ? '2027-02-20T10:00:00Z' : null },
+    ] } }),
+  );
+  let sent: unknown;
+  await page.route('**/api/representative/checkout', (r) => {
+    sent = r.request().postDataJSON();
+    paid = true;
+    return r.fulfill({ json: { url: '/fr/representative/payment?done=1' } });
+  });
+  await page.goto('/fr/representative/payment#t=jeton-fictif-pour-le-test');
+  await page.reload(); // le jeton survit au rechargement, sans rester dans l'adresse
+  await expect(page).toHaveURL(/payment$/);
+  await expect(page.getByTestId('payment-cart')).toContainText('75');
+  await page.getByTestId('payment-submit').click();
+  await expect(page.getByRole('alert')).toContainText('Cochez la case');
+  const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
+  expect(axe.violations.map((v) => v.id)).toEqual([]);
+  await page.getByTestId('payment-accept').check();
+  await page.getByTestId('payment-submit').click();
+  await expect(page.getByTestId('payment-status')).toContainText('Paiement confirmé');
+  await expect(page.getByTestId('payment-installments')).toContainText('REC-FICTIF');
+  expect(sent).toEqual({ token: 'jeton-fictif-pour-le-test', locale: 'fr', termsAccepted: true });
 });
 
 test.describe('Inscription (formulaire → API réelle → base D1)', () => {

@@ -28,6 +28,7 @@ export const seo = {
       description:
         'Le mandat de représentant officiel de YODINA dans votre ville ou votre pays : responsabilités, avantages, frais de représentation et remboursement.',
     },
+    payment: { title: 'Votre mandat de représentant | YODINA', description: 'Page personnelle de paiement du mandat de représentant officiel.' },
     join: {
       title: 'Rejoindre YODINA — Inscription gratuite',
       description:

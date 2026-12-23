@@ -2,18 +2,25 @@ import { createHmac } from 'node:crypto';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { baseEnv, call, createDb } from './helpers';
 import { app } from '../src/index';
+import { syncPendingOrders } from '../src/services/sasPayPayments';
+import { paymentLink } from '../src/services/representativePayment';
+import { secondInstallmentDates } from '@yodina/shared';
 import type { Env } from '../src/env';
 
 // Toutes les notifications ici sont FABRIQUÉES. Aucun appel réel à SasPay : l'API est simulée.
 const SECRET = 'whsec_fixture_only';
 const API_BASE = 'https://sasapay.fixture.test/api/v1';
-const REF = 'ORDER-FIXTURE-1';
+const REF = 'session-fixture-1';
 const TXN = 'txn-fixture-1';
 
 let mf: { dispose: () => Promise<void> };
 let db: D1Database;
 let env: Env;
 let verifyResponse: Record<string, unknown> | null;
+/** Pages de paiement connues du faux SasPay (formes de réponse : docs.saspay.me). */
+let sessions: Record<string, { status: string; transaction_id: string | null; transaction_status: string | null }>;
+let created: Record<string, unknown>[];
+const PAID = { status: 'SUCCESS', requested_amount: '25000.00', client_fee: '625.00', debited_amount: '25625.00', net_amount: '25000.00', currency: 'XOF' };
 
 beforeAll(async () => {
   ({ mf, db } = await createDb());
@@ -23,19 +30,29 @@ afterAll(async () => {
 });
 
 beforeEach(async () => {
-  verifyResponse = { status: 'SUCCESS', amount: '25000.00', currency: 'XOF' };
+  verifyResponse = PAID;
+  sessions = { [REF]: { status: 'PAID', transaction_id: TXN, transaction_status: 'SUCCESS' } };
+  created = [];
   vi.stubGlobal(
     'fetch',
-    vi.fn(async (url: string) => {
-      if (/\/payments\/txn-fixture-\d\/verify\/$/.test(String(url))) {
-        if (!verifyResponse) return new Response('{}', { status: 500 });
-        return new Response(JSON.stringify({ data: verifyResponse }), { status: 200 });
+    vi.fn(async (url: string, init?: RequestInit) => {
+      const ok = (data: unknown, status = 200) => new Response(JSON.stringify({ success: true, data, code: status }), { status });
+      const path = String(url).replace(API_BASE, '');
+      if (path === '/checkout-sessions/' && init?.method === 'POST') {
+        created.push(JSON.parse(String(init.body)) as Record<string, unknown>);
+        const id = `session-new-${created.length}`;
+        sessions[id] = { status: 'PENDING', transaction_id: null, transaction_status: null };
+        return ok({ id, checkout_url: `https://pay.saspay.me/checkout/${id}`, status: 'PENDING' }, 201);
       }
+      const session = /^\/checkout-sessions\/([\w-]+)\/status\/$/.exec(path)?.[1];
+      if (session && sessions[session]) return ok({ id: session, ...sessions[session] });
+      if (/^\/payments\/txn-[\w-]+\/verify\/$/.test(path)) return verifyResponse ? ok(verifyResponse) : new Response('{}', { status: 500 });
       return new Response('{}', { status: 404 });
     }),
   );
   await db.batch([
     db.prepare('DELETE FROM webhook_events'),
+    db.prepare('DELETE FROM email_outbox'),
     db.prepare('DELETE FROM refunds'),
     db.prepare('DELETE FROM payments'),
     db.prepare('DELETE FROM orders'),
@@ -51,12 +68,12 @@ beforeEach(async () => {
   env = baseEnv(db, { SASPAY_WEBHOOK_SECRET: SECRET, SASPAY_API_BASE: API_BASE, SASPAY_API_KEY: 'sk_fixture_only' });
 });
 
-function notification(over: Partial<{ event: string; id: string; reference: string }> = {}) {
+function notification(over: Partial<{ event: string; id: string }> = {}) {
   return JSON.stringify({
     event: over.event ?? 'transaction.success',
     data: {
       id: over.id ?? TXN,
-      reference: over.reference ?? REF,
+      reference: 'TXN-2026-000456', // propre à SasPay : sans lien avec nos commandes
       status: 'SUCCESS',
       amount: '25000.00',
       fee: '625.00',
@@ -136,7 +153,7 @@ describe('notifications SasPay : route /api/webhooks/saspay', () => {
   });
 
   it('refuse si le montant revérifié ne correspond pas à la commande', async () => {
-    verifyResponse = { status: 'SUCCESS', amount: '1.00', currency: 'XOF' };
+    verifyResponse = { ...PAID, requested_amount: '1.00' };
     const body = notification();
     const res = await post(body, signedHeaders(body));
     expect(res.status).toBe(403);
@@ -145,7 +162,7 @@ describe('notifications SasPay : route /api/webhooks/saspay', () => {
   });
 
   it('refuse si la devise revérifiée diffère de la commande', async () => {
-    verifyResponse = { status: 'SUCCESS', amount: '25000.00', currency: 'USD' };
+    verifyResponse = { ...PAID, currency: 'USD' };
     const body = notification();
     const res = await post(body, signedHeaders(body));
     expect(res.status).toBe(403);
@@ -153,7 +170,7 @@ describe('notifications SasPay : route /api/webhooks/saspay', () => {
   });
 
   it('ne crédite pas si la revérification indique un échec', async () => {
-    verifyResponse = { status: 'FAILED', amount: '25000.00', currency: 'XOF' };
+    verifyResponse = { ...PAID, status: 'FAILED' };
     const body = notification();
     const res = await post(body, signedHeaders(body));
     expect(res.status).toBe(200);
@@ -173,35 +190,39 @@ describe('notifications SasPay : route /api/webhooks/saspay', () => {
     verifyResponse = null; // SasPay momentanément injoignable
     expect((await post(body, signedHeaders(body))).status).toBe(503);
     expect(await paymentCount()).toBe(0);
-    verifyResponse = { status: 'SUCCESS', amount: '25000.00', currency: 'XOF' };
+    verifyResponse = PAID;
     expect((await post(body, signedHeaders(body))).status).toBe(200);
     expect(await orderStatus()).toBe('PAID');
     expect(await paymentCount()).toBe(1);
   });
 
-  it('marque la commande échouée si SasPay confirme, sans jamais dégrader une commande payée', async () => {
-    verifyResponse = { status: 'FAILED', amount: '25000.00', currency: 'XOF' };
+  it('laisse le membre réessayer après un échec, puis ferme la commande quand la page expire', async () => {
+    sessions[REF] = { status: 'PENDING', transaction_id: 'txn-ko', transaction_status: 'FAILED' };
     const failed = notification({ event: 'transaction.failed' });
-    await post(failed, signedHeaders(failed));
+    expect((await post(failed, signedHeaders(failed))).status).toBe(200);
+    await syncPendingOrders(env);
+    expect(await orderStatus()).toBe('PENDING');
+    sessions[REF].status = 'EXPIRED';
+    await syncPendingOrders(env);
     expect(await orderStatus()).toBe('FAILED');
-
-    verifyResponse = { status: 'SUCCESS', amount: '25000.00', currency: 'XOF' };
-    const ok = notification({ id: 'txn-fixture-2' });
-    await post(ok, signedHeaders(ok));
-    expect(await orderStatus()).toBe('PAID');
-
-    verifyResponse = { status: 'CANCELLED', amount: '25000.00', currency: 'XOF' };
-    const late = notification({ event: 'transaction.cancelled', id: 'txn-fixture-3' });
-    await post(late, signedHeaders(late));
-    expect(await orderStatus()).toBe('PAID');
   });
 
-  it('enregistre un second versement pour la même commande (argent reçu, à rembourser)', async () => {
-    for (const id of [TXN, 'txn-fixture-2']) {
-      const body = notification({ id });
-      expect((await post(body, signedHeaders(body))).status).toBe(200);
-    }
-    expect(await paymentCount()).toBe(2);
+  it('retrouve un paiement dont la notification s’est perdue, sans doublon si elle arrive ensuite', async () => {
+    await syncPendingOrders(env);
+    expect(await orderStatus()).toBe('PAID');
+    const body = notification();
+    expect((await post(body, signedHeaders(body))).status).toBe(200);
+    expect(await paymentCount()).toBe(1);
+    const p = await db.prepare('SELECT country, network FROM payments').first();
+    expect(p).toEqual({ country: 'CM', network: 'mtn_cm' });
+  });
+
+  it('n’attribue jamais à une commande une transaction étrangère', async () => {
+    sessions[REF] = { status: 'PENDING', transaction_id: null, transaction_status: null };
+    const body = notification({ id: 'txn-fixture-2' });
+    expect((await post(body, signedHeaders(body))).status).toBe(403);
+    expect(await orderStatus()).toBe('PENDING');
+    expect(await paymentCount()).toBe(0);
   });
 });
 
@@ -285,7 +306,7 @@ describe('finances (administration)', () => {
   });
 
   it('signale les notifications non rapprochées', async () => {
-    const body = notification({ reference: 'INCONNUE' });
+    const body = notification({ id: 'txn-inconnue' });
     await post(body, signedHeaders(body));
     const s = (await (await call(await asRole('manager'), '/api/admin/finance')).json()) as { notificationsToCheck: number };
     expect(s.notificationsToCheck).toBe(1);
@@ -314,5 +335,122 @@ describe('finances (administration)', () => {
     const read = async (e: Env) => (await call(e, '/api/offers/representative')).json();
     expect(await read(env)).toEqual({ amountMinor: 15000, currency: 'USD', open: true });
     expect(await read(baseEnv(db))).toMatchObject({ open: false });
+  });
+});
+
+describe('mandat de représentant : lien, paiement, reçu', () => {
+  const H = { 'X-Requested-With': 'yodina-admin' };
+  const setup = async (status = 'approved', enabled = 1) => {
+    await db.batch([
+      db.prepare(`INSERT OR IGNORE INTO members (${memberCols}) VALUES (${memberCols.split(',').map(() => '?').join(',')})`).bind(...memberValues('pay')),
+      db.prepare("UPDATE members SET representation_status = ?1 WHERE id = 'rep-pay'").bind(status),
+      db.prepare("UPDATE offers SET amount_minor = 15000, currency = 'USD', enabled = ?1 WHERE code = 'representative'").bind(enabled),
+      db.prepare("DELETE FROM orders WHERE id = 'order-fixture-1'"),
+      db.prepare("INSERT INTO admin_users (id, email, role, is_active, created_at, updated_at) VALUES ('adm_pay','pay@example.test','manager',1,'x','x') ON CONFLICT DO NOTHING"),
+    ]);
+    env = { ...env, DEV_ADMIN_EMAIL: 'pay@example.test' };
+    return decodeURIComponent((await paymentLink(env, 'rep-pay', 'fr')).split('#t=')[1]!);
+  };
+  const state = async (token: string) => {
+    const res = await call(env, '/api/representative/payment', { body: { token } });
+    return { status: res.status, body: (await res.json()) as { open: boolean; totalMinor: number; installments: { status: string; amountMinor: number; receiptNumber: string | null }[] } };
+  };
+  const checkout = (token: string, over: Record<string, unknown> = {}) =>
+    call(env, '/api/representative/checkout', { body: { token, locale: 'fr', termsAccepted: true, ...over } });
+  const pays = (n: number, txn: string) => {
+    sessions[`session-new-${n}`] = { status: 'PAID', transaction_id: txn, transaction_status: 'SUCCESS' };
+    verifyResponse = { status: 'SUCCESS', requested_amount: '75.00', client_fee: '2.25', debited_amount: '77.25', net_amount: '75.00', currency: 'USD' };
+  };
+  const outbox = async (type: string) => (await db.prepare('SELECT COUNT(*) AS n FROM email_outbox WHERE type = ?1').bind(type).first<{ n: number }>())!.n;
+
+  it('refuse un lien falsifié, un candidat non accepté, des conditions non acceptées et un paiement fermé', async () => {
+    const token = await setup('under_review');
+    expect((await state(token)).status).toBe(403);
+    expect((await checkout(token)).status).toBe(403);
+    await setup();
+    expect((await state(`${token.slice(0, -3)}abc`)).status).toBe(400);
+    expect((await state(`rep-autre.${token.split('.')[1]}`)).status).toBe(400);
+    expect((await checkout(token, { termsAccepted: false })).status).toBe(400);
+    await setup('approved', 0);
+    expect((await checkout(token)).status).toBe(409);
+    expect(created).toHaveLength(0);
+  });
+
+  it('fait payer les deux tranches, une seule fois chacune, avec un reçu par paiement', async () => {
+    const token = await setup();
+    expect((await state(token)).body.installments.map((i) => i.status)).toEqual(['due', 'later']);
+
+    // Montant fixé par le serveur ; double clic = même page de paiement.
+    const urls = [await checkout(token, { amountMinor: 1 }), await checkout(token)].map((r) => r.json() as Promise<{ url: string }>);
+    expect((await urls[0]!).url).toBe('https://pay.saspay.me/checkout/session-new-1');
+    expect((await urls[1]!).url).toBe('https://pay.saspay.me/checkout/session-new-1');
+    expect(created).toHaveLength(1);
+    expect(created[0]).toMatchObject({ amount: '75.00', currency: 'USD', fee_charge_mode: 'ADD_ON', return_url: 'http://localhost:5173/fr/representative/payment?done=1' });
+    expect(JSON.stringify(created[0])).not.toContain(token);
+
+    pays(1, 'txn-a');
+    const one = (await state(token)).body;
+    expect(one.installments.map((i) => i.status)).toEqual(['paid', 'due']);
+    expect(one.installments[0]!.receiptNumber).toMatch(/^REC-/);
+    expect(await outbox('payment_receipt')).toBe(1);
+
+    // Un changement de prix ne touche pas un mandat commencé.
+    await db.prepare("UPDATE offers SET amount_minor = 40000 WHERE code = 'representative'").run();
+    await checkout(token);
+    expect(created[1]).toMatchObject({ amount: '75.00' });
+    pays(2, 'txn-b');
+    expect((await state(token)).body.installments.map((i) => i.status)).toEqual(['paid', 'paid']);
+    await state(token);
+    expect(await outbox('payment_receipt')).toBe(2);
+    expect((await checkout(token)).status).toBe(409);
+    expect(await paymentCount()).toBe(2);
+  });
+
+  it('bloque un second paiement si SasPay annonce un montant inattendu, et le signale', async () => {
+    const token = await setup();
+    await checkout(token);
+    pays(1, 'txn-c');
+    verifyResponse = { ...verifyResponse, requested_amount: '10.00' };
+    expect((await state(token)).body.installments[0]!.status).toBe('review');
+    expect((await checkout(token)).status).toBe(409);
+    expect(await paymentCount()).toBe(0);
+    const s = (await (await call(env, '/api/admin/finance')).json()) as { notificationsToCheck: number };
+    expect(s.notificationsToCheck).toBe(1);
+  });
+
+  it('n’accepte plus la 2e tranche une fois les délais dépassés', async () => {
+    const token = await setup();
+    await checkout(token);
+    pays(1, 'txn-d');
+    await state(token);
+    const old = new Date(Date.now() - 80 * 86_400_000).toISOString();
+    await db.prepare('UPDATE payments SET verified_at = ?1').bind(old).run();
+    expect(new Date(secondInstallmentDates(old).graceEndsAt).getTime()).toBeLessThan(Date.now());
+    expect((await state(token)).body.installments[1]!.status).toBe('expired');
+    expect((await checkout(token)).status).toBe(409);
+  });
+
+  it('signale une panne de SasPay sans laisser de commande bloquée', async () => {
+    const token = await setup();
+    env = { ...env, SASPAY_API_BASE: 'https://panne.fixture.test' };
+    expect((await checkout(token)).status).toBe(502);
+    env = { ...env, SASPAY_API_BASE: API_BASE };
+    expect((await checkout(token)).status).toBe(200);
+  });
+
+  it('envoie le lien à l’acceptation du candidat, et seulement si le paiement est ouvert', async () => {
+    const accept = () => call(env, '/api/admin/members/rep-pay', { method: 'PATCH', body: { representationStatus: 'approved' }, headers: H });
+    const link = () => call(env, '/api/admin/members/rep-pay/payment-link', { method: 'POST', body: {}, headers: H });
+    await setup('under_review', 0);
+    expect((await link()).status).toBe(409);
+    expect((await accept()).status).toBe(200);
+    expect(await outbox('payment_link')).toBe(0);
+    expect((await link()).status).toBe(409);
+    await setup('under_review');
+    await accept();
+    expect(await outbox('payment_link')).toBe(1);
+    const res = (await (await link()).json()) as { url: string; emailQueued: boolean };
+    expect(res.url).toContain('/fr/representative/payment#t=');
+    expect(res.emailQueued).toBe(false); // déjà envoyé à l'instant
   });
 });

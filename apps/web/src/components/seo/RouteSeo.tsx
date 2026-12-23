@@ -11,6 +11,7 @@ const PAGE_KEYS = {
   domains: 'domains',
   programs: 'programs',
   representative: 'representative',
+  'representative/payment': 'payment',
   join: 'join',
   'join/confirmation': 'confirmation',
   contact: 'contact',

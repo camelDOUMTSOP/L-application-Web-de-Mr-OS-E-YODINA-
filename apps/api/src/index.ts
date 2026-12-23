@@ -7,6 +7,7 @@ import { apiSecureHeaders, noStore } from './middleware/security';
 import { publicRoutes } from './routes/public';
 import { adminRoutes } from './routes/admin';
 import { processOutbox } from './services/email';
+import { syncPendingOrders } from './services/sasPayPayments';
 
 export const app = new Hono<AppBindings>();
 
@@ -28,8 +29,8 @@ app.onError((err, c) => {
 
 export default {
   fetch: app.fetch,
-  /** Reprise périodique des emails en échec. */
+  /** Vérification des paiements en attente (notification perdue), puis reprise des emails en échec. */
   async scheduled(_event: ScheduledController, env: Env, ctx: ExecutionContext) {
-    ctx.waitUntil(processOutbox(env));
+    ctx.waitUntil(syncPendingOrders(env).finally(() => processOutbox(env)));
   },
 } satisfies ExportedHandler<Env>;

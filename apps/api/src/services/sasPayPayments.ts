@@ -1,23 +1,107 @@
 import type { Env } from '../env';
-import { isHandledEvent, verifySasPaySignature } from './sasPayWebhook';
 import { newId, nowIso } from '../lib/ids';
+import { enqueueStatement } from '../repositories/outbox';
+import { getSessionStatus, isProviderReady, verifyPayment } from './sasPayClient';
+import { isHandledEvent, verifySasPaySignature } from './sasPayWebhook';
 
 /**
- * Traitement d'une notification SasPay validée par signature.
- * Règle : une commande ne passe à PAYÉ qu'après une revérification réussie auprès de SasPay
- * (montant et devise comparés à la commande). Sans clé API ni adresse d'API configurées,
- * la notification est journalisée en « verification_pending » et rien n'est crédité.
+ * Rapprochement des paiements SasPay.
+ * Règle : une commande ne passe à PAYÉ qu'après deux lectures chez SasPay — l'état de SA page de paiement, puis la
+ * transaction elle-même (montant et devise comparés à la commande). La notification et le navigateur ne font que
+ * déclencher cette vérification : la notification ne contient d'ailleurs aucune référence à notre commande.
  */
 
-export interface NotificationData {
+export interface PendingOrder {
+  id: string;
+  member_id: string | null;
+  amount_minor: number;
+  currency: string;
+  provider_ref: string | null;
+  checkout_url: string | null;
+  created_at: string;
+}
+
+const ORDER_COLUMNS = 'id, member_id, amount_minor, currency, provider_ref, checkout_url, created_at';
+
+/** review = argent signalé par SasPay mais ne correspondant pas à la commande : à vérifier à la main. */
+export type SyncResult = 'paid' | 'pending' | 'closed' | 'review' | 'unavailable';
+
+export async function syncOrder(env: Env, order: PendingOrder): Promise<SyncResult> {
+  if (!order.provider_ref) {
+    // La création de la page de paiement a été interrompue : aucun paiement n'est possible sur cette commande.
+    if (Date.now() - Date.parse(order.created_at) < 60_000) return 'pending';
+    await closeOrder(env, order.id, 'FAILED');
+    return 'closed';
+  }
+  const session = await getSessionStatus(env, order.provider_ref);
+  if (!session) return 'unavailable';
+
+  if (session.transactionId && (session.status === 'PAID' || session.transactionStatus === 'SUCCESS')) {
+    const p = await verifyPayment(env, session.transactionId);
+    if (!p) return 'unavailable';
+    if (p.status !== 'SUCCESS') return 'pending';
+    if (p.requestedMinor !== order.amount_minor || p.currency !== order.currency) {
+      await logEvent(env, `review:${session.transactionId}`, 'transaction.review', session.transactionId, 'rejected');
+      return 'review';
+    }
+    await credit(env, order, session.transactionId, {
+      charged: p.chargedMinor ?? order.amount_minor,
+      net: p.netMinor ?? order.amount_minor,
+      fee: p.feeMinor ?? 0,
+    });
+    return 'paid';
+  }
+  if (session.status === 'EXPIRED' || session.status === 'CANCELLED') {
+    await closeOrder(env, order.id, session.transactionStatus === 'FAILED' ? 'FAILED' : 'CANCELLED');
+    return 'closed';
+  }
+  return 'pending';
+}
+
+async function closeOrder(env: Env, id: string, status: 'FAILED' | 'CANCELLED'): Promise<void> {
+  await env.DB.prepare("UPDATE orders SET status = ?2, updated_at = ?3 WHERE id = ?1 AND status = 'PENDING'").bind(id, status, nowIso()).run();
+}
+
+/** Sans effet si la transaction est déjà enregistrée : page, notification et tâche périodique peuvent se croiser. */
+async function credit(env: Env, order: PendingOrder, txn: string, m: { charged: number; net: number; fee: number }): Promise<void> {
+  const now = nowIso();
+  const receipt = `REC-${now.slice(0, 10).replace(/-/g, '')}-${newId().slice(0, 8).toUpperCase()}`;
+  const member = order.member_id
+    ? await env.DB.prepare('SELECT email, locale FROM members WHERE id = ?1 AND deleted_at IS NULL').bind(order.member_id).first<{ email: string; locale: 'fr' | 'en' }>()
+    : null;
+  await env.DB.batch([
+    env.DB.prepare(
+      `INSERT INTO payments (id, order_id, provider_txn_id, status, charged_minor, net_minor, fee_minor, currency, receipt_number, verified_at, created_at, updated_at)
+       VALUES (?1, ?2, ?3, 'SUCCESS', ?4, ?5, ?6, ?7, ?8, ?9, ?9, ?9) ON CONFLICT(provider_txn_id) DO NOTHING`,
+    ).bind(newId(), order.id, txn, m.charged, m.net, m.fee, order.currency, receipt, now),
+    env.DB.prepare("UPDATE orders SET status = 'PAID', updated_at = ?2 WHERE id = ?1").bind(order.id, now),
+    ...(member && order.member_id
+      ? [enqueueStatement(env.DB, { id: `receipt-${txn}`, type: 'payment_receipt', to: member.email, memberId: order.member_id, refId: txn, locale: member.locale }).stmt]
+      : []),
+  ]);
+}
+
+export async function pendingOrdersOf(db: D1Database, memberId: string): Promise<PendingOrder[]> {
+  const { results } = await db.prepare(`SELECT ${ORDER_COLUMNS} FROM orders WHERE member_id = ?1 AND status = 'PENDING' ORDER BY created_at`).bind(memberId).all<PendingOrder>();
+  return results;
+}
+
+/** Vérifie les commandes en attente, les plus récentes d'abord, par petits groupes. */
+export async function syncPendingOrders(env: Env, limit = 25): Promise<{ unavailable: number }> {
+  if (!isProviderReady(env)) return { unavailable: 0 };
+  const { results } = await env.DB.prepare(`SELECT ${ORDER_COLUMNS} FROM orders WHERE status = 'PENDING' ORDER BY created_at DESC LIMIT ?1`).bind(limit).all<PendingOrder>();
+  let unavailable = 0;
+  for (let i = 0; i < results.length; i += 5) {
+    const states = await Promise.all(results.slice(i, i + 5).map((o) => syncOrder(env, o)));
+    unavailable += states.filter((s) => s === 'unavailable').length;
+  }
+  return { unavailable };
+}
+
+// ---------- Notifications ----------
+
+interface NotificationData {
   id?: string;
-  reference?: string;
-  status?: string;
-  amount?: string;
-  charged?: string;
-  net_amount?: string;
-  fee?: string;
-  currency?: string;
   country?: string;
   network?: string;
 }
@@ -27,18 +111,7 @@ export type ProcessOutcome =
   | { kind: 'ignored' }
   | { kind: 'duplicate' }
   | { kind: 'verification_pending' }
-  | { kind: 'verified'; orderId: string };
-
-/** Les trois réglages sont nécessaires pour recevoir ET revérifier un paiement. */
-export const isProviderReady = (env: Env): boolean =>
-  Boolean(env.SASPAY_WEBHOOK_SECRET && env.SASPAY_API_KEY && env.SASPAY_API_BASE);
-
-/** Convertit un montant décimal SasPay (« 25000.00 ») en unités mineures entières. */
-export function toMinor(amount: string): number | null {
-  if (!/^\d+(\.\d{1,2})?$/.test(amount)) return null;
-  const [int, dec = ''] = amount.split('.');
-  return Number(int) * 100 + Number((dec + '00').slice(0, 2));
-}
+  | { kind: 'verified' };
 
 export async function handleSasPayNotification(
   env: Env,
@@ -47,14 +120,7 @@ export async function handleSasPayNotification(
   nowSeconds: number,
 ): Promise<ProcessOutcome> {
   if (!env.SASPAY_WEBHOOK_SECRET) return { kind: 'rejected', reason: 'not_configured' };
-
-  const check = verifySasPaySignature({
-    rawBody,
-    signature: headers.signature,
-    timestamp: headers.timestamp,
-    secret: env.SASPAY_WEBHOOK_SECRET,
-    nowSeconds,
-  });
+  const check = verifySasPaySignature({ rawBody, signature: headers.signature, timestamp: headers.timestamp, secret: env.SASPAY_WEBHOOK_SECRET, nowSeconds });
   if (!check.ok) return { kind: 'rejected', reason: check.reason };
 
   let parsed: { event?: string; data?: NotificationData };
@@ -66,125 +132,45 @@ export async function handleSasPayNotification(
   const event = parsed.event ?? '';
   const data = parsed.data ?? {};
   const txn = data.id ?? null;
+  const dedupeKey = `${event}:${txn ?? '-'}`;
 
-  if (!isHandledEvent(event) || !txn) {
-    await logEvent(env, `${event}:${txn ?? '-'}`, event, txn, 'ignored');
+  // Un échec n'est pas définitif : le membre peut réessayer sur la même page SasPay, jusqu'à son expiration.
+  if (!isHandledEvent(event) || event !== 'transaction.success' || !txn) {
+    await logEvent(env, dedupeKey, event, txn, 'ignored');
     return { kind: 'ignored' };
   }
-
-  const dedupeKey = `${event}:${txn}`;
-  const inserted = await logEvent(env, dedupeKey, event, txn, 'received');
-  if (!inserted) {
-    // Une notification déjà reçue mais restée sans vérification (panne, réglage manquant) doit pouvoir être rejouée.
-    // Le double crédit reste impossible : payments.provider_txn_id est unique.
-    const previous = await env.DB.prepare('SELECT outcome FROM webhook_events WHERE dedupe_key = ?1')
-      .bind(dedupeKey)
-      .first<{ outcome: string }>();
+  if (!(await logEvent(env, dedupeKey, event, txn, 'received'))) {
+    // Une notification restée sans vérification (panne, réglage manquant) doit pouvoir être rejouée.
+    const previous = await env.DB.prepare('SELECT outcome FROM webhook_events WHERE dedupe_key = ?1').bind(dedupeKey).first<{ outcome: string }>();
     if (previous?.outcome !== 'received' && previous?.outcome !== 'verification_pending') return { kind: 'duplicate' };
   }
 
-  // Revérification obligatoire auprès de SasPay (jamais de confiance dans la seule notification).
-  const verified = await fetchVerifiedStatus(env, txn);
-  if (!verified) {
-    await setOutcome(env, dedupeKey, 'verification_pending');
-    return { kind: 'verification_pending' };
-  }
-  // Échec ou annulation confirmés par SasPay : la commande en attente change de statut (jamais une commande payée).
-  const closed = event === 'transaction.failed' ? 'FAILED' : event === 'transaction.cancelled' ? 'CANCELLED' : null;
-  if (closed && verified.status === closed && data.reference) {
-    await env.DB.prepare("UPDATE orders SET status = ?2, updated_at = ?3 WHERE provider_ref = ?1 AND status = 'PENDING'")
-      .bind(data.reference, closed, nowIso())
-      .run();
-    await setOutcome(env, dedupeKey, 'verified');
-    return { kind: 'ignored' };
-  }
-  if (verified.status !== 'SUCCESS' || event !== 'transaction.success') {
-    await setOutcome(env, dedupeKey, 'ignored');
-    return { kind: 'ignored' };
-  }
+  const verified = await verifyPayment(env, txn);
+  if (!verified) return finish(env, dedupeKey, 'verification_pending');
+  if (verified.status !== 'SUCCESS') return finish(env, dedupeKey, 'ignored');
 
-  const order = data.reference
-    ? await env.DB.prepare('SELECT id, amount_minor, currency FROM orders WHERE provider_ref = ?1')
-        .bind(data.reference)
-        .first<{ id: string; amount_minor: number; currency: string }>()
-    : null;
-  if (!order) {
+  let unavailable = 0;
+  if (!(await isRecorded(env, txn))) ({ unavailable } = await syncPendingOrders(env));
+  if (!(await isRecorded(env, txn))) {
+    if (unavailable > 0) return finish(env, dedupeKey, 'verification_pending');
     await setOutcome(env, dedupeKey, 'rejected');
-    return { kind: 'rejected', reason: 'unknown_order' };
+    return { kind: 'rejected', reason: 'unmatched' };
   }
-  // Montant et devise doivent correspondre exactement à la commande.
-  const paidMinor = verified.amount !== null ? toMinor(verified.amount) : null;
-  if (paidMinor !== order.amount_minor || verified.currency !== order.currency) {
-    await setOutcome(env, dedupeKey, 'rejected');
-    return { kind: 'rejected', reason: 'amount_mismatch' };
-  }
-  // Commande déjà payée par une AUTRE transaction : l'argent a bien été reçu deux fois, on l'enregistre
-  // pour qu'il apparaisse dans les finances et puisse être remboursé.
-
-  const now = nowIso();
-  const receipt = `REC-${now.slice(0, 10).replace(/-/g, '')}-${newId().slice(0, 8).toUpperCase()}`;
-  await env.DB.batch([
-    env.DB.prepare(
-      `INSERT INTO payments (id, order_id, provider_txn_id, status, charged_minor, net_minor, fee_minor, currency, country, network, receipt_number, verified_at, created_at, updated_at)
-       VALUES (?1, ?2, ?3, 'SUCCESS', ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?11, ?11)`,
-    ).bind(
-      newId(),
-      order.id,
-      txn,
-      toMinor(data.charged ?? '0') ?? 0,
-      toMinor(data.net_amount ?? '0') ?? 0,
-      toMinor(data.fee ?? '0') ?? 0,
-      order.currency,
-      data.country ?? null,
-      data.network ?? null,
-      receipt,
-      now,
-    ),
-    env.DB.prepare(`UPDATE orders SET status = 'PAID', updated_at = ?2 WHERE id = ?1 AND status != 'PAID'`).bind(order.id, now),
-    env.DB.prepare(`UPDATE webhook_events SET outcome = 'verified' WHERE dedupe_key = ?1`).bind(dedupeKey),
-  ]);
-  return { kind: 'verified', orderId: order.id };
+  await env.DB.prepare('UPDATE payments SET country = ?2, network = ?3 WHERE provider_txn_id = ?1')
+    .bind(txn, data.country && data.country.length === 2 ? data.country : null, data.network ?? null)
+    .run();
+  return finish(env, dedupeKey, 'verified');
 }
 
-interface VerifiedStatus {
-  status: string;
-  amount: string | null;
-  currency: string | null;
+async function finish(env: Env, dedupeKey: string, kind: 'verification_pending' | 'ignored' | 'verified'): Promise<ProcessOutcome> {
+  await setOutcome(env, dedupeKey, kind);
+  return { kind };
 }
 
-/**
- * Appel de revérification. Renvoie null si la configuration est absente ou si la réponse est inexploitable.
- * L'adresse de l'API et la clé sont des secrets de configuration, jamais écrits dans le code.
- */
-async function fetchVerifiedStatus(env: Env, txn: string): Promise<VerifiedStatus | null> {
-  if (!env.SASPAY_API_BASE || !env.SASPAY_API_KEY) return null;
-  try {
-    const res = await fetch(`${env.SASPAY_API_BASE.replace(/\/$/, '')}/payments/${encodeURIComponent(txn)}/verify/`, {
-      headers: { Authorization: `Bearer ${env.SASPAY_API_KEY}`, Accept: 'application/json' },
-      signal: AbortSignal.timeout(10_000),
-    });
-    if (!res.ok) return null;
-    const json = (await res.json()) as { data?: Record<string, unknown> } & Record<string, unknown>;
-    const body = (json.data ?? json) as Record<string, unknown>;
-    const status = typeof body.status === 'string' ? body.status : null;
-    if (!status) return null;
-    return {
-      status,
-      amount: typeof body.amount === 'string' ? body.amount : null,
-      currency: typeof body.currency === 'string' ? body.currency : null,
-    };
-  } catch {
-    return null;
-  }
-}
+const isRecorded = async (env: Env, txn: string): Promise<boolean> =>
+  (await env.DB.prepare('SELECT 1 AS x FROM payments WHERE provider_txn_id = ?1').bind(txn).first()) !== null;
 
-async function logEvent(
-  env: Env,
-  dedupeKey: string,
-  eventType: string,
-  txn: string | null,
-  outcome: 'received' | 'ignored',
-): Promise<boolean> {
+async function logEvent(env: Env, dedupeKey: string, eventType: string, txn: string | null, outcome: 'received' | 'ignored' | 'rejected'): Promise<boolean> {
   const res = await env.DB.prepare(
     'INSERT OR IGNORE INTO webhook_events (id, dedupe_key, event_type, provider_txn_id, outcome, received_at) VALUES (?1,?2,?3,?4,?5,?6)',
   )

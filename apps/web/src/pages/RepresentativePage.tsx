@@ -8,7 +8,7 @@ import { PageHero } from '../components/ui/PageHero';
 import { Section, SectionHeading } from '../components/ui/Section';
 import { PAGE_PHOTOS } from '../config/photos';
 import { format, localePath, useDict, useLocale } from '../i18n';
-import { useRepresentativePrice } from '../lib/useOffer';
+import { formatAmount, useRepresentativePrice } from '../lib/useOffer';
 
 const card = 'rounded-[var(--radius-card)] border border-line bg-white p-7 shadow-card sm:p-8';
 
@@ -16,8 +16,7 @@ export function RepresentativePage() {
   const p = useDict().representative;
   const locale = useLocale();
   const price = useRepresentativePrice();
-  const money = (minor: number) =>
-    `${new Intl.NumberFormat(locale, { minimumFractionDigits: minor % 100 === 0 ? 0 : 2 }).format(minor / 100)}\u00a0${price.currency}`;
+  const money = (minor: number) => formatAmount(minor, price.currency, locale);
   const years = { years: T.mandateYears };
   const apply = (
     <ButtonLink to={localePath(locale, 'join')} variant="gold" size="lg">

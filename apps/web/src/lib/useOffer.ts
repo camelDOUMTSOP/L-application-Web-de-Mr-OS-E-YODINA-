@@ -1,6 +1,10 @@
 import { useEffect, useState } from 'react';
-import { installmentAmounts, REPRESENTATIVE_TERMS, type PublicOffer } from '@yodina/shared';
+import { installmentAmounts, REPRESENTATIVE_TERMS, type Locale, type PublicOffer } from '@yodina/shared';
 import { apiFetch } from './api';
+
+/** « 150 USD » : le code de la devise évite toute confusion entre dollars. */
+export const formatAmount = (minor: number, currency: string, locale: Locale) =>
+  `${new Intl.NumberFormat(locale, { minimumFractionDigits: minor % 100 === 0 ? 0 : 2 }).format(minor / 100)}\u00a0${currency}`;
 
 /** Prix du mandat : valeur connue au pré-rendu, puis prix courant fixé dans l'administration. */
 export function useRepresentativePrice() {

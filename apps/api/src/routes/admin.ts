@@ -10,13 +10,18 @@ import {
   refundSchema,
   testimonialInputSchema,
   testimonialUpdateSchema,
+  type AdminMemberDetail,
   type FinanceSummary,
+  type PaymentLinkResponse,
 } from '@yodina/shared';
-import type { AppBindings } from '../env';
+import type { AppBindings, Env } from '../env';
 import { HttpError, badRequest, notFound } from '../lib/errors';
 import { readJson, requireTrustedWrite } from '../middleware/security';
 import { requireAdmin, requireAdminCsrfHeader, requireRole } from '../middleware/access';
-import { isProviderReady } from '../services/sasPayPayments';
+import { isProviderReady } from '../services/sasPayClient';
+import { isPaymentOpen, paymentLink } from '../services/representativePayment';
+import { processOutbox } from '../services/email';
+import { enqueueStatement, recentlyQueued } from '../repositories/outbox';
 import { financeCsv, toCsv } from '../services/csv';
 import { exportMembers, computeStats, getMemberDetail, listMembers, updateMember } from '../repositories/members';
 import { listAudit, writeAudit } from '../repositories/audit';
@@ -99,7 +104,32 @@ adminRoutes.patch('/members/:id', requireRole('manager'), async (c) => {
   }
   if (parsed.data.adminNote !== undefined) changes.adminNote = 'updated'; // le contenu de la note n'est pas copié dans l'audit
   await writeAudit(c.env.DB, c.get('admin'), 'member.update', 'member', id, changes);
+  // Candidat accepté : son lien de paiement part aussitôt, si YODINA a ouvert le paiement.
+  if (changes.representationStatus && after.representationStatus === 'approved' && (await isPaymentOpen(c.env))) {
+    await sendPaymentLink(c.env, after, c.executionCtx);
+  }
   return c.json(after);
+});
+
+/** Envoie le lien personnel par e-mail et le renvoie à l'administration (partage par WhatsApp). */
+async function sendPaymentLink(env: Env, m: AdminMemberDetail, ctx: { waitUntil(p: Promise<unknown>): void }): Promise<PaymentLinkResponse> {
+  const recent = await recentlyQueued(env.DB, m.email, 'payment_link', new Date(Date.now() - 10 * 60_000).toISOString());
+  if (!recent) {
+    const mail = enqueueStatement(env.DB, { type: 'payment_link', to: m.email, memberId: m.id, locale: m.locale });
+    await mail.stmt.run();
+    ctx.waitUntil(processOutbox(env, [mail.id]));
+  }
+  return { url: await paymentLink(env, m.id, m.locale), emailQueued: !recent };
+}
+
+adminRoutes.post('/members/:id/payment-link', requireRole('manager'), async (c) => {
+  const member = await getMemberDetail(c.env.DB, c.req.param('id'));
+  if (!member) throw notFound();
+  if (member.representationStatus !== 'approved') throw new HttpError(409, 'not_approved', 'Not approved');
+  if (!(await isPaymentOpen(c.env))) throw new HttpError(409, 'payment_closed', 'Payment closed');
+  const res = await sendPaymentLink(c.env, member, c.executionCtx);
+  await writeAudit(c.env.DB, c.get('admin'), 'payment.link', 'member', member.id, { emailQueued: res.emailQueued });
+  return c.json(res);
 });
 
 adminRoutes.get('/audit', requireRole('owner'), async (c) => {

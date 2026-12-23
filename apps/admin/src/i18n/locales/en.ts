@@ -174,6 +174,20 @@ export const en: Dict = {
     confirmStatus: 'Status: {from} → {to}',
     confirmRepresentation: 'Representation: {from} → {to}',
     confirmNote: 'The internal note will be updated.',
+    confirmPaymentLink: 'If payment is open, the candidate will receive their payment link by email.',
+    paymentLink: {
+      title: 'Mandate payment',
+      intro: 'Candidate accepted: send them their personal link. The same link is used for both instalments.',
+      send: 'Send the payment link',
+      sent: 'Email sent. You can also share this link on WhatsApp.',
+      recent: 'An email was already sent less than 10 minutes ago. You can share this link on WhatsApp.',
+      link: 'Candidate’s personal link',
+      copy: 'Copy',
+      copied: 'Link copied.',
+      whatsapp: 'Open WhatsApp',
+      message: 'Hello, YODINA has accepted your application as an official representative. Here is your personal link to see the terms and pay: {url}',
+      closed: 'Payment is not open yet. Open it first in Finances.',
+    },
     saving: 'Saving…',
   },
   messages: {
@@ -308,6 +322,7 @@ export const en: Dict = {
       'finance.export': 'Finance export',
       'offer.update': 'Price or payment opening',
       'payment.refund': 'Refund recorded',
+      'payment.link': 'Payment link sent',
     },
   },
   codes: {

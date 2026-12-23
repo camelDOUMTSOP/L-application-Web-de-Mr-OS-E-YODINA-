@@ -30,6 +30,7 @@ export const seo: Dict['seo'] = {
       description:
         'The official YODINA representative mandate in your city or country: responsibilities, benefits, representation fee and refunds.',
     },
+    payment: { title: 'Your representative mandate | YODINA', description: 'Personal payment page for the official representative mandate.' },
     join: {
       title: 'Join YODINA — Free registration',
       description:

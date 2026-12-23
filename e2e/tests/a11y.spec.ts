@@ -31,7 +31,7 @@ async function sizedTurnstile(page: Page) {
   );
 }
 
-for (const path of ['/fr/', '/fr/about', '/fr/domains', '/fr/programs', '/fr/representative', '/en/representative', '/fr/contact', '/fr/join', '/en/contact', '/en/join', '/fr/privacy']) {
+for (const path of ['/fr/', '/fr/about', '/fr/domains', '/fr/programs', '/fr/representative', '/en/representative', '/fr/representative/payment', '/fr/contact', '/fr/join', '/en/contact', '/en/join', '/fr/privacy']) {
   test(`pas de débordement horizontal : ${path}`, async ({ page }) => {
     await sizedTurnstile(page);
     await page.goto(path);

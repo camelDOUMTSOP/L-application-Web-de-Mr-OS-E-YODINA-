@@ -4,6 +4,7 @@ import { AboutPage } from '../pages/AboutPage';
 import { DomainsPage } from '../pages/DomainsPage';
 import { ProgramsPage } from '../pages/ProgramsPage';
 import { RepresentativePage } from '../pages/RepresentativePage';
+import { RepresentativePaymentPage } from '../pages/RepresentativePaymentPage';
 import { JoinPage } from '../pages/JoinPage';
 import { ConfirmationPage } from '../pages/ConfirmationPage';
 import { ContactPage } from '../pages/ContactPage';
@@ -29,6 +30,7 @@ export const routes: RouteDef[] = [
   { path: 'domains', element: DomainsPage, prerender: true },
   { path: 'programs', element: ProgramsPage, prerender: true },
   { path: 'representative', element: RepresentativePage, prerender: true },
+  { path: 'representative/payment', element: RepresentativePaymentPage, prerender: true, noindex: true },
   { path: 'join', element: JoinPage, prerender: true },
   { path: 'join/confirmation', element: ConfirmationPage, prerender: true, noindex: true },
   { path: 'contact', element: ContactPage, prerender: true },

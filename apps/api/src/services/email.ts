@@ -1,6 +1,7 @@
 import type { Env } from '../env';
 import { hmac, hmacVerify } from '../lib/crypto';
 import { log } from '../lib/logger';
+import { getReceipt } from '../repositories/finance';
 import { getMemberForEmail } from '../repositories/members';
 import { getMessage } from '../repositories/contact';
 import { loadDue, markFailed, markSent, type OutboxRow } from '../repositories/outbox';
@@ -9,8 +10,11 @@ import {
   renderContactNotification,
   renderDuplicate,
   renderMarketingOptin,
+  renderPaymentLink,
+  renderPaymentReceipt,
   type RenderedEmail,
 } from '../emails/templates';
+import { paymentLink } from './representativePayment';
 
 // ---------- Jetons marketing (HMAC, sans stockage) ----------
 
@@ -45,6 +49,15 @@ async function render(env: Env, row: OutboxRow): Promise<RenderedEmail | null> {
       const token = encodeURIComponent(await makeMarketingToken(env, row.member_id));
       const base = `${env.PUBLIC_SITE_URL.replace(/\/$/, '')}/${locale}/marketing/confirm?token=${token}`;
       return renderMarketingOptin(locale, base, `${base}&action=unsubscribe`);
+    }
+    case 'payment_link': {
+      const m = row.member_id ? await getMemberForEmail(env.DB, row.member_id) : null;
+      return m ? renderPaymentLink(locale, { fullName: m.full_name, url: await paymentLink(env, m.id, locale) }) : null;
+    }
+    case 'payment_receipt': {
+      const m = row.member_id ? await getMemberForEmail(env.DB, row.member_id) : null;
+      const r = row.ref_id ? await getReceipt(env.DB, row.ref_id) : null;
+      return m && r ? renderPaymentReceipt(locale, { fullName: m.full_name, memberCode: m.member_code, url: await paymentLink(env, m.id, locale), ...r }) : null;
     }
     case 'contact_notification': {
       const msg = row.ref_id ? await getMessage(env.DB, row.ref_id) : null;

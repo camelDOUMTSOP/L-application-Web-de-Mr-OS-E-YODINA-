@@ -10,6 +10,7 @@ import { layout } from './layout';
 import { form } from './form';
 import { contactForm } from './contactForm';
 import { confirmation } from './confirmation';
+import { payment } from './payment';
 import { representative } from './representative';
 import { marketing } from './marketing';
 
@@ -28,4 +29,5 @@ export const fr = {
   confirmation,
   marketing,
   representative,
+  payment,
 };

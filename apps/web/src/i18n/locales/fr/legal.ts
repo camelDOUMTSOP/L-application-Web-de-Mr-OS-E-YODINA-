@@ -112,6 +112,7 @@ export const legal: LegalDict = {
         items: [
           'au personnel habilité de YODINA (administrateurs disposant d’un accès restreint et authentifié) ;',
           'à nos sous-traitants techniques : Cloudflare (hébergement du site et de l’API, base de données, réseau et vérification anti-robot Turnstile) et Resend (envoi des e-mails de confirmation et de communication) ;',
+          'à SasPay, prestataire de paiement, uniquement si vous payez un mandat de représentant : votre nom, votre adresse e-mail et le montant. YODINA ne reçoit ni votre code Mobile Money ni les données de votre carte ;',
           'aux autorités compétentes, uniquement si la loi l’exige.',
         ],
         after: [
