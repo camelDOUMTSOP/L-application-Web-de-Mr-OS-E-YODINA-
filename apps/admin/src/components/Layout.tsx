@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router';
-import { LayoutDashboard, Users, Mail, Quote, Wallet, ScrollText, Menu, X, ShieldCheck } from 'lucide-react';
+import { LayoutDashboard, Users, Mail, Quote, Wallet, GraduationCap, MessagesSquare, BadgeCheck, ScrollText, Menu, X, ShieldCheck } from 'lucide-react';
 import { LOCALES, type Locale } from '@yodina/shared';
 import { format, label, useDict, useLocale, useSetLocale } from '../i18n';
 import { useSession } from '../session';
@@ -38,7 +38,14 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
     { to: '/members', end: false, icon: Users, text: d.nav.members, id: 'members' },
     { to: '/messages', end: false, icon: Mail, text: d.nav.messages, id: 'messages' },
     { to: '/testimonials', end: false, icon: Quote, text: d.nav.testimonials, id: 'testimonials' },
-    ...(canWrite ? [{ to: '/finance', end: false, icon: Wallet, text: d.nav.finance, id: 'finance' }] : []),
+    { to: '/contents', end: false, icon: GraduationCap, text: d.nav.contents, id: 'contents' },
+    ...(canWrite
+      ? [
+          { to: '/community', end: false, icon: MessagesSquare, text: d.nav.community, id: 'community' },
+          { to: '/representatives', end: false, icon: BadgeCheck, text: d.nav.representatives, id: 'representatives' },
+          { to: '/finance', end: false, icon: Wallet, text: d.nav.finance, id: 'finance' },
+        ]
+      : []),
     ...(isOwner ? [{ to: '/audit', end: false, icon: ScrollText, text: d.nav.audit, id: 'audit' }] : []),
   ];
   return (

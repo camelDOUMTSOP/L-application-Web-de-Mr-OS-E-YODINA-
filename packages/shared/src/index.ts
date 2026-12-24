@@ -7,3 +7,4 @@ export * from './errors.js';
 export * from './contacts.js';
 export * from './payments.js';
 export * from './representative.js';
+export * from './member.js';

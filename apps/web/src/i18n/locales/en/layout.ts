@@ -1,7 +1,9 @@
 import type { Dict } from '../../types';
 
 export const layout: Dict['layout'] = {
+  memberLoading: 'Loading your space…',
   nav: {
+    member: 'Member space',
     home: 'Home',
     about: 'About',
     domains: 'Our goals',

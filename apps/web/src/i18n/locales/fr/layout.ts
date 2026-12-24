@@ -1,5 +1,7 @@
 export const layout = {
+  memberLoading: 'Chargement de votre espace…',
   nav: {
+    member: 'Espace membre',
     home: 'Accueil',
     about: 'À propos',
     domains: 'Nos objectifs',

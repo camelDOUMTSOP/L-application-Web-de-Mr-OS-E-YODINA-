@@ -9,11 +9,14 @@ import {
   renderConfirmation,
   renderContactNotification,
   renderDuplicate,
+  renderMemberLogin,
+  renderMessageReply,
   renderMarketingOptin,
   renderPaymentLink,
   renderPaymentReceipt,
   type RenderedEmail,
 } from '../emails/templates';
+import { isLinkUsable, loginUrl } from './memberSession';
 import { paymentLink } from './representativePayment';
 
 // ---------- Jetons marketing (HMAC, sans stockage) ----------
@@ -58,6 +61,15 @@ async function render(env: Env, row: OutboxRow): Promise<RenderedEmail | null> {
       const m = row.member_id ? await getMemberForEmail(env.DB, row.member_id) : null;
       const r = row.ref_id ? await getReceipt(env.DB, row.ref_id) : null;
       return m && r ? renderPaymentReceipt(locale, { fullName: m.full_name, memberCode: m.member_code, url: await paymentLink(env, m.id, locale), ...r }) : null;
+    }
+    case 'member_login': {
+      const m = row.member_id ? await getMemberForEmail(env.DB, row.member_id) : null;
+      // Envoi retardé : un lien expiré ou déjà utilisé n'est plus envoyé.
+      return m && row.ref_id && (await isLinkUsable(env.DB, row.ref_id)) ? renderMemberLogin(locale, { fullName: m.full_name, url: await loginUrl(env, row.ref_id, locale) }) : null;
+    }
+    case 'message_reply': {
+      const msg = row.ref_id ? await getMessage(env.DB, row.ref_id) : null;
+      return msg?.reply ? renderMessageReply(locale, { name: msg.name, subject: msg.subject, reply: msg.reply }) : null;
     }
     case 'contact_notification': {
       const msg = row.ref_id ? await getMessage(env.DB, row.ref_id) : null;

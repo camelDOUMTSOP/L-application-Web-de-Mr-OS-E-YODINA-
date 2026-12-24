@@ -32,6 +32,7 @@ export function Footer() {
               { to: `${localePath(locale)}#testimonials`, label: nav.testimonials },
               { to: localePath(locale, 'contact'), label: nav.contact },
               { to: localePath(locale, 'join'), label: d.layout.footer.join },
+              { to: localePath(locale, 'member'), label: nav.member },
             ].map(({ to, label }) => (
               <li key={to}>
                 <Link to={to} className={link}>

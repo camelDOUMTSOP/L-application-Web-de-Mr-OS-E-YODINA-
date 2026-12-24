@@ -8,6 +8,8 @@ import {
   type AdminMemberDetail,
   type MemberStatus,
   type PaymentLinkResponse,
+  type AccessLinkResponse,
+  type AdminAccount,
   type RepresentationStatus,
 } from '@yodina/shared';
 import { format, label, useDict, useLocale } from '../i18n';
@@ -189,6 +191,84 @@ function ManagePanel({ member, onSaved }: { member: AdminMemberDetail; onSaved: 
   );
 }
 
+function ShareLink({ id, label, url, message, whatsapp }: { id: string; label: string; url: string; message: string; whatsapp: string }) {
+  const t = useDict().member.paymentLink;
+  const [copied, setCopied] = useState(false);
+  return (
+    <div className="mt-3 space-y-3">
+      <Field id={id} label={label}>
+        <input id={id} readOnly className={inputClass} value={url} onFocus={(e) => e.target.select()} />
+      </Field>
+      <div className="flex flex-wrap gap-2">
+        <Button variant="secondary" onClick={() => void navigator.clipboard.writeText(url).then(() => setCopied(true))}>{copied ? t.copied : t.copy}</Button>
+        <a className={linkButtonClass} target="_blank" rel="noopener noreferrer" href={`${waLink(whatsapp)}?text=${encodeURIComponent(format(message, { url }))}`}>
+          <MessageCircle className="size-4" aria-hidden="true" />
+          {t.whatsapp}
+        </a>
+      </div>
+    </div>
+  );
+}
+
+/** Espace membre : lien de connexion, suspension, accès à la communauté. */
+function AccessPanel({ member }: { member: AdminMemberDetail }) {
+  const d = useDict();
+  const t = d.member.access;
+  const locale = useLocale();
+  const { canWrite } = useSession();
+  const { data, reload } = useApi<AdminAccount>(`/members/${member.id}/account`);
+  const [link, setLink] = useState<AccessLinkResponse | null>(null);
+  const [feedback, setFeedback] = useState<{ tone: 'success' | 'info' | 'error'; text: string } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const run = async (action: () => Promise<void>) => {
+    setBusy(true);
+    setFeedback(null);
+    try {
+      await action();
+    } catch (e) {
+      setFeedback({ tone: 'error', text: e instanceof ApiError && e.status === 409 ? t.closed : d.common.errorGeneric });
+    } finally {
+      setBusy(false);
+    }
+  };
+  const send = () =>
+    run(async () => {
+      const r = await postJson<AccessLinkResponse>(`/members/${member.id}/access-link`, {});
+      setLink(r);
+      setFeedback(r.emailQueued ? { tone: 'success', text: t.sent } : { tone: 'info', text: t.recent });
+    });
+  const set = (patch: Partial<AdminAccount>, question: string) => {
+    if (!window.confirm(question)) return;
+    void run(async () => {
+      await patchJson(`/members/${member.id}/account`, patch);
+      setLink(null);
+      reload();
+      setFeedback({ tone: 'success', text: d.common.saved });
+    });
+  };
+  return (
+    <Card aria-labelledby="access-title" data-testid="access-panel">
+      <h2 id="access-title" className="text-lg font-semibold">{t.title}</h2>
+      {data && (
+        <p className="mt-1 mb-3 text-sm text-ink-soft">
+          {data.lastLoginAt ? format(t.lastLogin, { date: formatDate(data.lastLoginAt, locale, true) }) : t.never}
+          {data.suspended && ` ${t.isSuspended}`}
+          {data.communityBlocked && ` ${t.isBlocked}`}
+        </p>
+      )}
+      {canWrite && data && (
+        <div className="flex flex-wrap gap-2">
+          <Button onClick={() => void send()} disabled={busy || data.suspended} data-testid="access-link-send">{t.send}</Button>
+          <Button variant="secondary" disabled={busy} onClick={() => set({ suspended: !data.suspended }, data.suspended ? t.confirmRestore : t.confirmSuspend)}>{data.suspended ? t.restore : t.suspend}</Button>
+          <Button variant="secondary" disabled={busy} onClick={() => set({ communityBlocked: !data.communityBlocked }, data.communityBlocked ? t.confirmUnblock : t.confirmBlock)}>{data.communityBlocked ? t.unblock : t.block}</Button>
+        </div>
+      )}
+      <div className="mt-3"><LiveRegion>{feedback && <Notice tone={feedback.tone}>{feedback.text}</Notice>}</LiveRegion></div>
+      {link && <ShareLink id="access-url" label={t.link} url={link.url} message={t.message} whatsapp={member.whatsapp} />}
+    </Card>
+  );
+}
+
 function PaymentLinkPanel({ member }: { member: AdminMemberDetail }) {
   const d = useDict();
   const t = d.member.paymentLink;
@@ -217,22 +297,7 @@ function PaymentLinkPanel({ member }: { member: AdminMemberDetail }) {
       <div className="mt-3">
         <LiveRegion>{feedback && <Notice tone={feedback.tone}>{feedback.text}</Notice>}</LiveRegion>
       </div>
-      {res && (
-        <div className="mt-3 space-y-3">
-          <Field id="paylink-url" label={t.link}>
-            <input id="paylink-url" readOnly className={inputClass} value={res.url} onFocus={(e) => e.target.select()} />
-          </Field>
-          <div className="flex flex-wrap gap-2">
-            <Button variant="secondary" onClick={() => void navigator.clipboard.writeText(res.url).then(() => setFeedback({ tone: 'success', text: t.copied }))}>
-              {t.copy}
-            </Button>
-            <a className={linkButtonClass} target="_blank" rel="noopener noreferrer" href={`${waLink(member.whatsapp)}?text=${encodeURIComponent(format(t.message, { url: res.url }))}`}>
-              <MessageCircle className="size-4" aria-hidden="true" />
-              {t.whatsapp}
-            </a>
-          </div>
-        </div>
-      )}
+      {res && <ShareLink id="paylink-url" label={t.link} url={res.url} message={t.message} whatsapp={member.whatsapp} />}
     </Card>
   );
 }
@@ -369,6 +434,7 @@ export default function MemberDetailPage() {
 
         <div className="space-y-6">
           <ManagePanel member={m} onSaved={setMember} />
+          <AccessPanel member={m} />
           {canWrite && m.representationStatus === 'approved' && <PaymentLinkPanel member={m} />}
           <Card aria-labelledby="s-actions">
             <h2 id="s-actions" className="mb-3 text-lg font-semibold">

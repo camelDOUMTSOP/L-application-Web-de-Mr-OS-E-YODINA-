@@ -6,6 +6,9 @@ import { log } from './lib/logger';
 import { apiSecureHeaders, noStore } from './middleware/security';
 import { publicRoutes } from './routes/public';
 import { adminRoutes } from './routes/admin';
+import { memberRoutes } from './routes/member';
+import { queueEventReminders } from './repositories/contents';
+import { purgeExpired } from './services/memberSession';
 import { processOutbox } from './services/email';
 import { syncPendingOrders } from './services/sasPayPayments';
 
@@ -13,6 +16,7 @@ export const app = new Hono<AppBindings>();
 
 app.use('*', apiSecureHeaders, noStore);
 
+app.route('/api/member', memberRoutes);
 app.route('/api', publicRoutes);
 app.route('/api/admin', adminRoutes);
 
@@ -29,8 +33,9 @@ app.onError((err, c) => {
 
 export default {
   fetch: app.fetch,
-  /** Vérification des paiements en attente (notification perdue), puis reprise des emails en échec. */
+  /** Paiements en attente, reprise des emails en échec, rappels d'événements, sessions expirées. */
   async scheduled(_event: ScheduledController, env: Env, ctx: ExecutionContext) {
     ctx.waitUntil(syncPendingOrders(env).finally(() => processOutbox(env)));
+    ctx.waitUntil(queueEventReminders(env.DB).finally(() => purgeExpired(env.DB)));
   },
 } satisfies ExportedHandler<Env>;

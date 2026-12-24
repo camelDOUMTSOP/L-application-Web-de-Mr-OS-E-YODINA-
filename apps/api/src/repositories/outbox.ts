@@ -1,7 +1,7 @@
 import type { Locale } from '@yodina/shared';
 import { newId, nowIso } from '../lib/ids';
 
-export type OutboxType = 'registration_confirmation' | 'registration_duplicate' | 'marketing_optin' | 'contact_notification' | 'payment_link' | 'payment_receipt';
+export type OutboxType = 'registration_confirmation' | 'registration_duplicate' | 'marketing_optin' | 'contact_notification' | 'payment_link' | 'payment_receipt' | 'member_login' | 'message_reply';
 
 export interface OutboxRow {
   id: string;

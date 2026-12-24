@@ -5,6 +5,7 @@ import { DomainsPage } from '../pages/DomainsPage';
 import { ProgramsPage } from '../pages/ProgramsPage';
 import { RepresentativePage } from '../pages/RepresentativePage';
 import { RepresentativePaymentPage } from '../pages/RepresentativePaymentPage';
+import { MemberPage } from '../pages/MemberPage';
 import { JoinPage } from '../pages/JoinPage';
 import { ConfirmationPage } from '../pages/ConfirmationPage';
 import { ContactPage } from '../pages/ContactPage';
@@ -23,6 +24,9 @@ export interface RouteDef {
   noindex?: boolean;
 }
 
+/** Pages de l'espace membre (contenu privé : jamais indexé, jamais pré-rendu avec des données). */
+const MEMBER_PATHS = ['member', ...['login', 'trainings', 'events', 'library', 'community', 'network', 'history', 'messages', 'payments', 'profile', 'representative'].map((p) => `member/${p}`)];
+
 /** Table unique des routes : utilisée par le routeur, le pré-rendu et le sitemap. */
 export const routes: RouteDef[] = [
   { path: '', element: HomePage, prerender: true },
@@ -36,6 +40,7 @@ export const routes: RouteDef[] = [
   { path: 'contact', element: ContactPage, prerender: true },
   { path: 'privacy', element: PrivacyPage, prerender: true },
   { path: 'terms', element: TermsPage, prerender: true },
+  ...MEMBER_PATHS.map((path) => ({ path, element: MemberPage, prerender: true, noindex: true })),
   { path: 'marketing/confirm', element: MarketingConfirmPage, prerender: true, noindex: true },
 ];
 

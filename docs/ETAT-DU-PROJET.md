@@ -57,6 +57,13 @@ tableau de bord, en-têtes de sécurité, recette (`docs/recette.md`).
 En attente du client (appel prévu) : nom et slogan, numéro WhatsApp à retirer (+242 ou +243), témoignages (retrait ou emplacements
 réservés), sauvegarde intermédiaire de l'inscription, vidéo d'accueil, extension du domaine, achat du domaine et configuration des e-mails.
 
-Phase 2 (paiement) : bloquée tant que YODINA n'a pas de structure juridique ni de compte bancaire (cahier §7.3 : ne pas annoncer un
-opérateur compatible avant d'avoir vérifié la réception des paiements).
-Phase 3 (espace membre, formations, représentants) : après la phase 2, selon le cahier §17.
+Phase 2 (paiement) : construite, FERMÉE. Mandat de représentant (150 USD, deux tranches), lien personnel après acceptation, reçus, Finances.
+Reste : compte SasPay au nom du client, secrets `SASPAY_API_KEY` et `SASPAY_WEBHOOK_SECRET`, webhook `<site>/api/webhooks/saspay`, un vrai paiement de contrôle.
+
+Phase 3 (espace membre) : construite. Site : `/{langue}/member` (`apps/web/src/features/member`, chargé à part). API : `routes/member.ts`, `routes/adminCommunity.ts`.
+- Connexion sans mot de passe : lien à usage unique (30 min par e-mail, 3 jours s'il vient de l'administration), session de 30 jours en cookie HttpOnly, jeton haché en base.
+- Formations par leçons, événements (inscription, présence, agenda .ics), bibliothèque, actualités, notifications internes, messages avec réponse, paiements et reçus, profil.
+- Discussions et réseau : membres approuvés ayant accepté les règles. Seuls le nom choisi et le pays sont montrés ; annuaire et numéro WhatsApp sur choix du membre ; signalement et modération.
+- Représentants : territoire, dates de mandat, rapport mensuel ; ils voient un nombre de membres, jamais leurs données.
+- Les documents et vidéos sont des liens https (Drive, YouTube…) : aucun fichier n'est stocké par YODINA.
+Reste : contenus réels fournis par YODINA, domaine et Resend pour l'envoi des liens par e-mail (en attendant : lien par WhatsApp depuis la fiche du membre).

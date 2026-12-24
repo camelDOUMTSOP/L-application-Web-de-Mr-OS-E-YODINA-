@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router';
-import { Menu, X } from 'lucide-react';
+import { Menu, UserRound, X } from 'lucide-react';
 import { useDict, useLocale, localePath } from '../../i18n';
 import { buttonClass } from '../ui/Button';
 import { Logo } from '../ui/Logo';
@@ -27,6 +27,7 @@ export function Header() {
     { to: localePath(locale, 'representative'), label: d.layout.nav.representative, mobileOnly: true },
     { to: `${localePath(locale)}#testimonials`, label: d.layout.nav.testimonials, hash: true },
     { to: localePath(locale, 'contact'), label: d.layout.nav.contact },
+    { to: localePath(locale, 'member'), label: d.layout.nav.member, mobileOnly: true },
   ];
 
   // Ferme le menu à chaque navigation.
@@ -96,6 +97,14 @@ export function Header() {
 
         <div className="flex items-center gap-2 sm:gap-3">
           <LanguageSwitch />
+          <Link
+            to={localePath(locale, 'member')}
+            aria-label={d.layout.nav.member}
+            title={d.layout.nav.member}
+            className="hidden size-11 shrink-0 items-center justify-center rounded-full border border-navy/20 text-navy hover:bg-navy-50 sm:inline-flex"
+          >
+            <UserRound className="size-5" aria-hidden="true" />
+          </Link>
           <Link
             to={localePath(locale, 'join')}
             className={`${buttonClass('primary', 'md')} max-sm:hidden whitespace-nowrap`}

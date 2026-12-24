@@ -113,6 +113,7 @@ export const legal: LegalDict = {
           'au personnel habilité de YODINA (administrateurs disposant d’un accès restreint et authentifié) ;',
           'à nos sous-traitants techniques : Cloudflare (hébergement du site et de l’API, base de données, réseau et vérification anti-robot Turnstile) et Resend (envoi des e-mails de confirmation et de communication) ;',
           'à SasPay, prestataire de paiement, uniquement si vous payez un mandat de représentant : votre nom, votre adresse e-mail et le montant. YODINA ne reçoit ni votre code Mobile Money ni les données de votre carte ;',
+          'aux autres membres validés, uniquement ce que vous choisissez de montrer : votre nom affiché, votre pays et vos messages dans les discussions ; et, si vous l’activez dans votre profil, votre ville, votre situation, votre présentation et votre numéro WhatsApp ;',
           'aux autorités compétentes, uniquement si la loi l’exige.',
         ],
         after: [
@@ -188,6 +189,7 @@ export const legal: LegalDict = {
         id: 'cookies',
         title: '11. Cookies et traceurs',
         paragraphs: [
+          'L’espace membre utilise un seul cookie, strictement nécessaire : il vous garde connecté pendant 30 jours au maximum et disparaît quand vous vous déconnectez.',
           'Ce site n’utilise aucun cookie de suivi, de publicité ou de mesure d’audience tiers. La vérification anti-robot (Cloudflare Turnstile) peut utiliser des éléments techniques strictement nécessaires pour protéger les formulaires. Si nous ajoutons un jour un outil de mesure d’audience respectueux de la vie privée, cette politique sera mise à jour avant son activation.',
         ],
         items: [],

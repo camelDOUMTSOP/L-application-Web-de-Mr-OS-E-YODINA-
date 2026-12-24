@@ -85,6 +85,7 @@ export const legal: LegalDict = {
           'authorised YODINA staff (administrators with restricted, authenticated access);',
           'our technical service providers: Cloudflare (hosting of the site and API, database, network and Turnstile anti-bot check) and Resend (sending of confirmation and communication emails);',
           'SasPay, our payment provider, only if you pay for a representative mandate: your name, email address and the amount. YODINA never receives your Mobile Money code or card details;',
+          'other approved members, only what you choose to show: your display name, your country and your messages in the discussions; and, if you turn it on in your profile, your city, occupation, introduction and WhatsApp number;',
           'the competent authorities, only where the law requires it.',
         ],
         after: [
@@ -158,6 +159,7 @@ export const legal: LegalDict = {
         id: 'cookies',
         title: '11. Cookies and trackers',
         paragraphs: [
+          'The member space uses a single, strictly necessary cookie: it keeps you signed in for up to 30 days and is removed when you sign out.',
           'This site uses no tracking, advertising or third-party audience-measurement cookies. The anti-bot check (Cloudflare Turnstile) may use strictly necessary technical elements to protect forms. If we ever add a privacy-friendly audience-measurement tool, this policy will be updated before it is switched on.',
         ],
         items: [],

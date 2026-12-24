@@ -146,6 +146,9 @@ export interface AdminContactMessage {
   locale: Locale;
   status: ContactStatus;
   createdAt: string;
+  /** Renseigné si le message vient de l'espace membre : la réponse y sera affichée. */
+  memberId: string | null;
+  reply: string | null;
 }
 
 export interface AdminTestimonial {

@@ -17,6 +17,8 @@ import {
 import type { AppBindings, Env } from '../env';
 import { HttpError, badRequest, notFound } from '../lib/errors';
 import { readJson, requireTrustedWrite } from '../middleware/security';
+import { adminCommunityRoutes } from './adminCommunity';
+import { notifyStatement } from '../repositories/community';
 import { requireAdmin, requireAdminCsrfHeader, requireRole } from '../middleware/access';
 import { isProviderReady } from '../services/sasPayClient';
 import { isPaymentOpen, paymentLink } from '../services/representativePayment';
@@ -44,6 +46,7 @@ import { createTestimonial, getTestimonial, listAll, updateTestimonial } from '.
 export const adminRoutes = new Hono<AppBindings>();
 
 adminRoutes.use('*', requireAdmin, requireTrustedWrite, requireAdminCsrfHeader);
+adminRoutes.route('/', adminCommunityRoutes);
 
 const EXPORT_LIMIT = 10_000;
 
@@ -104,6 +107,7 @@ adminRoutes.patch('/members/:id', requireRole('manager'), async (c) => {
   }
   if (parsed.data.adminNote !== undefined) changes.adminNote = 'updated'; // le contenu de la note n'est pas copié dans l'audit
   await writeAudit(c.env.DB, c.get('admin'), 'member.update', 'member', id, changes);
+  if (changes.status && after.status === 'approved') await notifyStatement(c.env.DB, id, 'member_approved').run();
   // Candidat accepté : son lien de paiement part aussitôt, si YODINA a ouvert le paiement.
   if (changes.representationStatus && after.representationStatus === 'approved' && (await isPaymentOpen(c.env))) {
     await sendPaymentLink(c.env, after, c.executionCtx);

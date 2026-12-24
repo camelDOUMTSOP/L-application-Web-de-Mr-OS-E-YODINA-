@@ -83,3 +83,5 @@ export async function downloadFile(path: string, filename: string): Promise<void
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
+export const putJson = <T>(path: string, data: unknown) =>
+  apiFetch<T>(path, { method: 'PUT', body: JSON.stringify(data) });

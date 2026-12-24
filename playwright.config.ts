@@ -18,7 +18,7 @@ export default defineConfig({
   },
   projects: [
     { name: 'desktop', use: { ...devices['Desktop Chrome'] } },
-    { name: 'mobile', use: { ...devices['Pixel 7'] }, testMatch: /(public|a11y)\.spec\.ts/ },
+    { name: 'mobile', use: { ...devices['Pixel 7'] }, testMatch: /(public|a11y|member)\.spec\.ts/ },
   ],
   webServer: [
     { command: 'node e2e/start-api.mjs', url: 'http://localhost:8787/api/health', reuseExistingServer: !process.env.CI, timeout: 120_000 },

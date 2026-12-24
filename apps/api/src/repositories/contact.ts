@@ -10,6 +10,8 @@ interface Row {
   locale: 'fr' | 'en';
   status: ContactStatus;
   created_at: string;
+  member_id: string | null;
+  reply: string | null;
 }
 
 const toDto = (r: Row): AdminContactMessage => ({
@@ -21,9 +23,11 @@ const toDto = (r: Row): AdminContactMessage => ({
   locale: r.locale,
   status: r.status,
   createdAt: r.created_at,
+  memberId: r.member_id,
+  reply: r.reply,
 });
 
-export function insertMessageStatement(db: D1Database, id: string, d: ContactData): D1PreparedStatement {
+export function insertMessageStatement(db: D1Database, id: string, d: Omit<ContactData, 'turnstileToken'>): D1PreparedStatement {
   const now = nowIso();
   return db
     .prepare('INSERT INTO contact_messages (id, name, email, subject, message, locale, status, created_at, updated_at) VALUES (?1,?2,?3,?4,?5,?6,\'new\',?7,?7)')

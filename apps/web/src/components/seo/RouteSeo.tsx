@@ -18,6 +18,7 @@ const PAGE_KEYS = {
   privacy: 'privacy',
   terms: 'terms',
   'marketing/confirm': 'marketingConfirm',
+  member: 'member',
 } as const;
 
 type PageKey = (typeof PAGE_KEYS)[keyof typeof PAGE_KEYS];
@@ -30,13 +31,14 @@ export function RouteSeo() {
   const d = useDict();
   const [, ...rest] = pathname.split('/').filter(Boolean);
   const path = rest.join('/');
+  const seoPath = path.startsWith('member/') ? 'member' : path;
   const route = routes.find((r) => r.path === path);
 
-  if (!route || !isKnownPath(path)) {
+  if (!route || !isKnownPath(seoPath)) {
     const nf = d.seo.pages.notFound;
     return <Seo title={nf.title} description={nf.description} path={null} noindex />;
   }
-  const key: PageKey = PAGE_KEYS[path];
+  const key: PageKey = PAGE_KEYS[seoPath];
   const page = d.seo.pages[key];
   const jsonLd =
     path === ''

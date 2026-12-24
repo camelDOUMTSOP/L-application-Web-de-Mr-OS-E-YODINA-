@@ -16,13 +16,13 @@ import {
 import { isCountryCode, toE164 } from './phone.js';
 
 /** Supprime les caractères de contrôle et normalise les espaces. */
-const clean = (s: string) =>
+export const clean = (s: string) =>
   // eslint-disable-next-line no-control-regex
   s.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '').trim();
 
-const text = (min: number, max: number) =>
+export const text = (min: number, max: number) =>
   z.string().transform(clean).pipe(z.string().min(min).max(max));
-const optionalText = (max: number) =>
+export const optionalText = (max: number) =>
   z
     .string()
     .max(max * 2)
@@ -31,9 +31,9 @@ const optionalText = (max: number) =>
     .optional()
     .transform((v) => (v ? v : undefined));
 
-const country = z.string().refine((v) => isCountryCode(v.toUpperCase()), 'invalid_country').transform((v) => v.toUpperCase());
+export const country = z.string().refine((v) => isCountryCode(v.toUpperCase()), 'invalid_country').transform((v) => v.toUpperCase());
 
-const stringList = <T extends readonly [string, ...string[]]>(values: T) =>
+export const stringList = <T extends readonly [string, ...string[]]>(values: T) =>
   z.array(z.enum(values)).min(1).max(values.length);
 
 /**

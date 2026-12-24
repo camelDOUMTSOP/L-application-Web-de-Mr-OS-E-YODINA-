@@ -55,6 +55,12 @@ const T = {
     receipt: { number: 'Reçu n°', member: 'Identifiant membre', what: 'Objet', item: (n: number) => `Mandat de représentant officiel, tranche ${n} sur 2`, amount: 'Montant', fee: 'Frais de transaction', total: 'Total payé', date: 'Date' },
     secondDue: (d: string) => `La deuxième tranche est à régler avant le ${d}, avec un délai supplémentaire de ${REPRESENTATIVE_TERMS.graceDays} jours.`,
     receiptBtn: 'Voir mes paiements',
+    loginSubject: 'Votre lien de connexion YODINA',
+    loginBody: 'Voici votre lien personnel pour entrer dans votre espace membre. Il ne fonctionne qu’une seule fois et expire rapidement.',
+    loginBtn: 'Entrer dans mon espace',
+    loginIgnore: 'Ne partagez ce lien avec personne. Si vous n’avez rien demandé, ignorez ce message.',
+    replySubject: (s: string) => `Réponse de YODINA : ${s}`,
+    replyBody: 'L’administration de YODINA a répondu à votre message :',
     footer: 'YODINA — Communauté internationale de développement et d\'opportunités',
     unsub: 'Se désabonner des communications',
   },
@@ -89,6 +95,12 @@ const T = {
     receipt: { number: 'Receipt no.', member: 'Member ID', what: 'Item', item: (n: number) => `Official representative mandate, instalment ${n} of 2`, amount: 'Amount', fee: 'Transaction fee', total: 'Total paid', date: 'Date' },
     secondDue: (d: string) => `The second instalment is due by ${d}, with an additional ${REPRESENTATIVE_TERMS.graceDays} days.`,
     receiptBtn: 'See my payments',
+    loginSubject: 'Your YODINA sign-in link',
+    loginBody: 'Here is your personal link to enter your member space. It works only once and expires quickly.',
+    loginBtn: 'Enter my space',
+    loginIgnore: 'Do not share this link with anyone. If you did not request it, ignore this message.',
+    replySubject: (s: string) => `Reply from YODINA: ${s}`,
+    replyBody: 'YODINA’s administration has replied to your message:',
     footer: 'YODINA — International community for development and opportunities',
     unsub: 'Unsubscribe from communications',
   },
@@ -202,4 +214,16 @@ export function renderPaymentReceipt(
     html,
     text: [t.hello(r.fullName), '', t.receiptBody, '', ...rows.map(([k, v]) => `${k} : ${v}`), '', due, r.url].join('\n'),
   };
+}
+
+export function renderMemberLogin(locale: Locale, m: { fullName: string; url: string }): RenderedEmail {
+  const t = T[locale];
+  const html = layout(locale, `<p>${esc(t.hello(m.fullName))}</p><p>${esc(t.loginBody)}</p><p>${button(m.url, t.loginBtn)}</p><p style="color:#4A5B6E">${esc(t.loginIgnore)}</p>`);
+  return { subject: t.loginSubject, html, text: [t.hello(m.fullName), '', t.loginBody, '', m.url, '', t.loginIgnore].join('\n') };
+}
+
+export function renderMessageReply(locale: Locale, m: { name: string; subject: string; reply: string }): RenderedEmail {
+  const t = T[locale];
+  const html = layout(locale, `<p>${esc(t.hello(m.name))}</p><p>${esc(t.replyBody)}</p><p style="white-space:pre-wrap;padding:14px 18px;background:#F1F5F9;border-radius:8px">${esc(m.reply)}</p>`);
+  return { subject: t.replySubject(m.subject.replace(/[\r\n]+/g, ' ')), html, text: [t.hello(m.name), '', t.replyBody, '', m.reply].join('\n') };
 }

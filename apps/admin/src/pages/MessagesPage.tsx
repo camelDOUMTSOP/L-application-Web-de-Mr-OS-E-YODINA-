@@ -4,12 +4,45 @@ import { ChevronDown, Mail } from 'lucide-react';
 import { CONTACT_STATUSES, type AdminContactMessage, type ContactStatus, type Paginated } from '@yodina/shared';
 import { format, label, useDict, useLocale } from '../i18n';
 import { useApi } from '../lib/useApi';
-import { ApiError, patchJson, toQuery } from '../lib/api';
+import { ApiError, patchJson, postJson, toQuery } from '../lib/api';
 import { formatDate } from '../lib/format';
 import { useSession } from '../session';
-import { Badge, Button, EmptyState, ErrorBox, Loading, LiveRegion, Notice, PageHeader, Pagination, contactTone, linkButtonClass } from '../components/ui';
+import { Badge, Button, EmptyState, ErrorBox, Field, inputClass, Loading, LiveRegion, Notice, PageHeader, Pagination, contactTone, linkButtonClass } from '../components/ui';
 
 const PAGE_SIZE = 20;
+
+/** Message envoyé depuis l'espace membre : la réponse s'affiche dans son espace et part par e-mail. */
+function ReplyBox({ message, canWrite, onSaved }: { message: AdminContactMessage; canWrite: boolean; onSaved: (m: AdminContactMessage) => void }) {
+  const d = useDict();
+  const [reply, setReply] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const send = async () => {
+    setBusy(true);
+    setFailed(false);
+    try {
+      onSaved(await postJson<AdminContactMessage>(`/messages/${message.id}/reply`, { reply }));
+      setReply('');
+    } catch {
+      setFailed(true);
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <div className="mt-4 space-y-3">
+      {message.reply && <p className="whitespace-pre-wrap break-words rounded-xl border border-line p-4 text-sm" data-testid="message-reply"><strong className="text-navy">{d.messages.replySent}</strong><br />{message.reply}</p>}
+      {canWrite && (
+        <>
+          <Field id={`reply-${message.id}`} label={message.reply ? d.messages.replyAgain : d.messages.replyInSpace} help={d.messages.replyHelp} error={failed ? d.common.errorGeneric : undefined}>
+            <textarea id={`reply-${message.id}`} rows={4} maxLength={3000} className={inputClass} value={reply} onChange={(e) => setReply(e.target.value)} data-testid="reply-text" />
+          </Field>
+          <Button disabled={busy || reply.trim().length < 2} onClick={() => void send()} data-testid="reply-send">{d.messages.replySend}</Button>
+        </>
+      )}
+    </div>
+  );
+}
 
 export default function MessagesPage() {
   const d = useDict();
@@ -94,6 +127,7 @@ export default function MessagesPage() {
                     <p className="mt-4 whitespace-pre-wrap break-words rounded-xl bg-mist p-4 text-sm text-ink" data-testid="message-body">
                       {m.message}
                     </p>
+                    {m.memberId && <ReplyBox message={m} canWrite={canWrite} onSaved={(u) => { setItems((list) => list.map((x) => (x.id === u.id ? u : x))); refreshUnread(); }} />}
                     <div className="mt-4 flex flex-wrap items-center gap-2">
                       <a className={linkButtonClass} href={`mailto:${m.email}?subject=${encodeURIComponent('Re: ' + m.subject)}`}>
                         {d.messages.reply}
