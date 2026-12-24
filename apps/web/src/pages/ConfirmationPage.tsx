@@ -153,6 +153,15 @@ export function ConfirmationPage() {
             </div>
           )}
 
+          <div className="rounded-2xl bg-white p-6 shadow-card sm:p-8" data-testid="confirmation-payment">
+            <h2 className="font-display text-xl font-semibold text-navy">{t.payment.title}</h2>
+            <p className="mt-2">{t.payment.member}</p>
+            <p className="mt-2 text-ink-soft">{t.payment.representative}</p>
+            <ButtonLink to={localePath(locale, 'representative')} variant="outline" className="mt-4">
+              {t.payment.link}
+            </ButtonLink>
+          </div>
+
           <div className="rounded-2xl bg-white p-6 shadow-card sm:p-8">
             <h2 className="font-display text-xl font-semibold text-navy">{t.nextTitle}</h2>
             <p className="mt-1 text-ink-soft">{t.nextIntro}</p>

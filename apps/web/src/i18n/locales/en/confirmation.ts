@@ -25,6 +25,12 @@ export const confirmation: Dict['confirmation'] = {
     text: 'If this address was not already registered, you will receive a confirmation email in a few minutes. Remember to check your spam folder too.',
     help: 'If you receive nothing, contact the administration: we will help you.',
   },
+  payment: {
+    title: 'You have nothing to pay',
+    member: 'YODINA membership is free.',
+    representative: 'Would you like to become an official representative? No payment is requested today. YODINA reviews your application first. If it is accepted, you receive a personal link to pay for your mandate.',
+    link: 'See the mandate conditions',
+  },
   nextTitle: 'What now?',
   nextIntro: 'Stay in touch with the community:',
   actions: {

@@ -68,7 +68,7 @@ publicRoutes.post('/registrations', rateLimit('register'), requireTrustedWrite, 
   const input = await readJson(c);
   const parsed = registrationSchema.safeParse(input);
   if (!parsed.success) throw badRequest('validation_error', fieldErrors(parsed.error, input));
-  await verifyTurnstile(c.env, parsed.data.turnstileToken, c.req.header('CF-Connecting-IP'));
+  await verifyTurnstile(c.env, parsed.data.turnstileToken);
 
   const { response, outboxIds } = await registerMember(c.env, parsed.data);
   if (outboxIds.length > 0) c.executionCtx.waitUntil(processOutbox(c.env, outboxIds));
@@ -100,7 +100,7 @@ publicRoutes.post('/contact', rateLimit('contact'), requireTrustedWrite, async (
   const input = await readJson(c);
   const parsed = contactSchema.safeParse(input);
   if (!parsed.success) throw badRequest('validation_error', fieldErrors(parsed.error, input));
-  await verifyTurnstile(c.env, parsed.data.turnstileToken, c.req.header('CF-Connecting-IP'));
+  await verifyTurnstile(c.env, parsed.data.turnstileToken);
 
   const id = newId();
   const stmts = [insertMessageStatement(c.env.DB, id, parsed.data)];

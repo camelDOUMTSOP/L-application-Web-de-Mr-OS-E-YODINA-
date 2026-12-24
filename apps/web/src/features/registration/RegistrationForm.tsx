@@ -34,7 +34,7 @@ import { StepPrograms } from './steps/StepPrograms';
 import { StepEngagement } from './steps/StepEngagement';
 import { StepReview } from './steps/StepReview';
 
-type SubmitError = 'validation' | 'turnstile' | 'rateLimited' | 'network' | 'unknown';
+type SubmitError = 'validation' | 'turnstile' | 'verifying' | 'rateLimited' | 'network' | 'unknown';
 
 /** Place le focus sur le premier élément saisissable d'un champ (par son `data-field`). */
 function focusField(name: string): boolean {
@@ -137,9 +137,15 @@ export function RegistrationForm() {
     [setValue, getValues, locale, token],
   );
 
+  const resendRef = useRef<'unused' | 'waiting' | 'done'>('unused');
+  const submitRef = useRef<(freshToken: string) => Promise<void>>(async () => undefined);
   const onToken = useCallback((t: string | null) => {
     setToken(t);
     if (t) setErrors((prev) => (prev.turnstileToken ? { ...prev, turnstileToken: undefined } : prev));
+    if (t && resendRef.current === 'waiting') {
+      resendRef.current = 'done';
+      void submitRef.current(t);
+    }
   }, []);
 
   const showErrors = (errs: ErrorMap, target: StepNumber) => {
@@ -160,9 +166,9 @@ export function RegistrationForm() {
     setStep(target);
   };
 
-  const submit = async () => {
+  const submit = async (freshToken: string | null = token) => {
     if (submittingRef.current) return;
-    const invalid = firstInvalidStep(getValues(), locale, token);
+    const invalid = firstInvalidStep(getValues(), locale, freshToken);
     if (invalid) {
       showErrors(invalid.errors, invalid.step);
       return;
@@ -173,7 +179,7 @@ export function RegistrationForm() {
     try {
       const res = await postJson<RegistrationResponse>(
         '/api/registrations',
-        buildPayload(getValues(), locale, token ?? ''),
+        buildPayload(getValues(), locale, freshToken ?? ''),
       );
       clearDraft();
       saveResult(res);
@@ -198,7 +204,11 @@ export function RegistrationForm() {
             return;
           }
         }
-        if (e.code === 'turnstile_failed') setSubmitError('turnstile');
+        if (e.code === 'turnstile_failed') {
+          // Jeton refusé : un seul renvoi automatique, dès que la nouvelle vérification a réussi.
+          resendRef.current = resendRef.current === 'unused' ? 'waiting' : 'done';
+          setSubmitError(resendRef.current === 'waiting' ? 'verifying' : 'turnstile');
+        }
         else if (e.code === 'rate_limited' || e.status === 429) setSubmitError('rateLimited');
         else if (e.code === 'network_error') setSubmitError('network');
         else setSubmitError('unknown');
@@ -207,6 +217,8 @@ export function RegistrationForm() {
       }
     }
   };
+
+  submitRef.current = submit;
 
   const onSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -227,6 +239,7 @@ export function RegistrationForm() {
   const back = () => {
     setErrors({});
     setSubmitError(null);
+    if (resendRef.current === 'waiting') resendRef.current = 'done'; // aucun envoi à l'insu du visiteur
     pendingFocus.current = 'heading';
     setStep((step - 1) as StepNumber);
   };

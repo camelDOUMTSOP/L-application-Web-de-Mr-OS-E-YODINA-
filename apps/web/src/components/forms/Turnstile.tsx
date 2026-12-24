@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { RefreshCw, ShieldCheck } from 'lucide-react';
 import { SITE } from '../../config/site';
-import { useDict, useLocale } from '../../i18n';
+import { format, useDict, useLocale } from '../../i18n';
 
 const SCRIPT_URL = 'https://challenges.cloudflare.com/turnstile/v0/api.js';
 
@@ -12,7 +12,10 @@ interface TurnstileOptions {
   size?: 'normal' | 'flexible' | 'compact';
   callback?: (token: string) => void;
   'expired-callback'?: () => void;
-  'error-callback'?: () => void;
+  /** Reçoit le code d'erreur ; `true` = erreur prise en charge par notre page. */
+  'error-callback'?: (code?: string) => boolean;
+  retry?: 'auto' | 'never';
+  'retry-interval'?: number;
   'timeout-callback'?: () => void;
 }
 interface TurnstileApi {
@@ -56,7 +59,10 @@ function loadTurnstile(): Promise<TurnstileApi> {
   return scriptPromise;
 }
 
-type Status = 'loading' | 'ready' | 'solved' | 'error' | 'expired';
+type Status = 'loading' | 'ready' | 'solved' | 'retrying' | 'error' | 'expired';
+
+/** Échecs de suite tolérés avant d'afficher une erreur : Cloudflare réessaie de lui-même entre-temps. */
+const MAX_AUTO_RETRIES = 3;
 
 interface TurnstileProps {
   /** Reçoit le jeton, ou null quand il expire / est invalidé. */
@@ -78,13 +84,18 @@ export function Turnstile({ onToken, resetSignal = 0, id = 'turnstile-widget', e
   onTokenRef.current = onToken;
   const [status, setStatus] = useState<Status>('loading');
   const [attempt, setAttempt] = useState(0);
+  const [code, setCode] = useState<string | null>(null);
 
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
     let cancelled = false;
+    let failures = 0;
     setStatus('loading');
+    setCode(null);
     loadTurnstile()
+      // Réseau mobile instable : un second essai avant d'annoncer un échec.
+      .catch(() => new Promise((r) => setTimeout(r, 2000)).then(loadTurnstile))
       .then((api) => {
         if (cancelled || !containerRef.current) return;
         const widgetId = api.render(containerRef.current, {
@@ -94,8 +105,11 @@ export function Turnstile({ onToken, resetSignal = 0, id = 'turnstile-widget', e
           // Le format « flexible » exige au moins 300 px : sur un petit écran, format compact
           // (sinon le widget dépasse et toute la page glisse sur le côté).
           size: containerRef.current.clientWidth < 300 ? 'compact' : 'flexible',
+          retry: 'auto',
+          'retry-interval': 3000,
           callback: (token) => {
             if (cancelled) return;
+            failures = 0;
             setStatus('solved');
             onTokenRef.current(token);
           },
@@ -104,10 +118,13 @@ export function Turnstile({ onToken, resetSignal = 0, id = 'turnstile-widget', e
             setStatus('expired');
             onTokenRef.current(null);
           },
-          'error-callback': () => {
-            if (cancelled) return;
-            setStatus('error');
+          'error-callback': (errorCode) => {
+            if (cancelled) return true;
+            failures += 1;
+            setCode(errorCode ?? null);
+            setStatus(failures > MAX_AUTO_RETRIES ? 'error' : 'retrying');
             onTokenRef.current(null);
+            return true;
           },
           'timeout-callback': () => {
             if (cancelled) return;
@@ -154,11 +171,13 @@ export function Turnstile({ onToken, resetSignal = 0, id = 'turnstile-widget', e
       />
       <div aria-live="polite" className="mt-2 text-sm">
         {status === 'loading' ? <p className="text-ink-soft">{t.loading}</p> : null}
+        {status === 'retrying' ? <p className="text-ink-soft">{t.retrying}</p> : null}
         {status === 'solved' ? <p className="font-medium text-emerald-700">{t.done}</p> : null}
         {status === 'expired' ? <p className="text-ink-soft">{t.expired}</p> : null}
         {status === 'error' ? (
           <div role="alert" className="text-crimson">
-            <p className="font-medium">{t.loadError}</p>
+            <p className="font-medium">{code ? t.failed : t.loadError}</p>
+            {code ? <p className="mt-1 text-ink-soft">{format(t.code, { code })}</p> : null}
             <button
               type="button"
               onClick={retry}

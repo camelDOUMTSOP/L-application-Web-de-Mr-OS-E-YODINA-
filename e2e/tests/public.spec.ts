@@ -80,6 +80,39 @@ test.describe('Inscription (formulaire → API réelle → base D1)', () => {
     expect(list.items[0].programs.sort()).toEqual(['business_entrepreneurship', 'digital_technology']);
   });
 
+  test('vérification anti-robot refusée une fois : l’inscription repart seule', async ({ page }) => {
+    let calls = 0;
+    await page.route('**/api/registrations', (r) => {
+      calls += 1;
+      return calls === 1 ? r.fulfill({ status: 403, json: { error: { code: 'turnstile_failed', message: 'x' } } }) : r.fulfill({ status: 201, json: { outcome: 'created', memberCode: 'YOD-ABCDEFGH', programs: [] } });
+    });
+    await page.goto('/fr/join');
+    await fillStep1(page, uniqueEmail('turnstile'));
+    await next(page);
+    await fillRest(page);
+    await acceptConsents(page);
+    await page.click('[data-testid=btn-submit]');
+    await page.waitForURL('**/fr/join/confirmation');
+    await expect(page.getByTestId('confirmation-payment')).toContainText('rien à payer');
+    expect(calls).toBe(2);
+  });
+
+  test('contrôle anti-robot : ratés passagers sans alerte, puis erreur claire avec code', async ({ page }) => {
+    await page.route('https://challenges.cloudflare.com/turnstile/v0/api.js*', (r) =>
+      r.fulfill({ contentType: 'text/javascript', body: "window.turnstile = { render(el, o){ window.fail = () => o['error-callback']('300030'); window.pass = () => o.callback('OK'); return 'w1'; }, reset(){}, remove(){} };" }),
+    );
+    await page.goto('/fr/contact');
+    const box = page.getByTestId('turnstile');
+    await page.waitForFunction('typeof window.fail === "function"');
+    expect(await page.evaluate('window.fail()')).toBe(true);
+    await expect(box).toContainText('se relance toute seule');
+    await expect(box.getByRole('alert')).toHaveCount(0);
+    await page.evaluate('window.pass()');
+    await expect(box).toContainText('Vérification réussie');
+    await page.evaluate('for (let i = 0; i < 4; i++) window.fail()');
+    await expect(box.getByRole('alert')).toContainText('300030');
+  });
+
   test('doublon : message neutre, sans identifiant, un seul membre', async ({ page, request }) => {
     const { data } = await register(request);
     const email = data.email as string;

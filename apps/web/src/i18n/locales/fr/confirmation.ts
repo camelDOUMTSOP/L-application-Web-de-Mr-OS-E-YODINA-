@@ -23,6 +23,12 @@ export const confirmation = {
     text: 'Si cette adresse n’était pas déjà inscrite, vous allez recevoir un e-mail de confirmation dans quelques minutes. Pensez à regarder aussi dans vos courriers indésirables (spam).',
     help: 'Si vous ne recevez rien, contactez l’administration : nous vous aiderons.',
   },
+  payment: {
+    title: 'Vous n’avez rien à payer',
+    member: 'L’adhésion à YODINA est gratuite.',
+    representative: 'Vous voulez devenir représentant officiel ? Aucun paiement n’est demandé aujourd’hui. YODINA étudie d’abord votre candidature. Si elle est acceptée, vous recevez un lien personnel pour payer votre mandat.',
+    link: 'Voir les conditions du mandat',
+  },
   nextTitle: 'Et maintenant ?',
   nextIntro: 'Restez en contact avec la communauté :',
   actions: {

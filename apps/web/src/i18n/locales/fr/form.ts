@@ -66,6 +66,7 @@ export const form = {
     turnstileRequired: 'Confirmez que vous n’êtes pas un robot (vérification ci-dessus).',
   },
   submitErrors: {
+    verifying: 'La vérification de sécurité se relance. Votre inscription partira toute seule : patientez un instant.',
     validation: 'Certaines réponses n’ont pas été acceptées. Nous vous avons ramené à l’étape à corriger.',
     turnstile: 'La vérification de sécurité a échoué. Veuillez la refaire, puis confirmer à nouveau.',
     rateLimited: 'Trop de tentatives en peu de temps. Patientez quelques minutes, puis réessayez.',
@@ -312,12 +313,14 @@ export const form = {
     },
   },
   turnstile: {
+    retrying: 'La vérification prend un peu plus de temps. Elle se relance toute seule : patientez un instant.',
+    code: 'Code de l’erreur : {code}',
     title: 'Vérification de sécurité',
     loading: 'Chargement de la vérification de sécurité…',
     loadError: 'La vérification de sécurité n’a pas pu se charger. Vérifiez votre connexion Internet, puis réessayez.',
     retry: 'Réessayer',
     expired: 'La vérification a expiré. Elle va se relancer : patientez un instant.',
-    failed: 'La vérification de sécurité a échoué. Réessayez.',
+    failed: 'La vérification de sécurité n’a pas abouti. Désactivez votre VPN ou votre bloqueur de publicité si vous en utilisez un, puis réessayez.',
     done: 'Vérification réussie.',
   },
 };

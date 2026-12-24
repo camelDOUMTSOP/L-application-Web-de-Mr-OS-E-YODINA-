@@ -150,6 +150,19 @@ describe('POST /api/registrations', () => {
     expect(await memberCount()).toBe(0);
   });
 
+  it('Turnstile : une panne passagère est rejouée avec la même clé, sans transmettre l’IP', async () => {
+    const prod = baseEnv(db, { TURNSTILE_BYPASS: 'false', TURNSTILE_SECRET_KEY: 's', RESEND_API_KEY: '' });
+    const bodies: URLSearchParams[] = [];
+    vi.stubGlobal('fetch', vi.fn(async (_url: string, init: RequestInit) => {
+      bodies.push(new URLSearchParams(String(init.body)));
+      if (bodies.length === 1) throw new Error('réseau');
+      return new Response('{"success":true}', { status: 200 });
+    }));
+    expect((await call(prod, '/api/registrations', { body: validRegistration(), headers: { 'CF-Connecting-IP': '192.0.2.1' } })).status).toBe(201);
+    expect(bodies[0]!.get('idempotency_key')).toBe(bodies[1]!.get('idempotency_key'));
+    expect(bodies[0]!.has('remoteip')).toBe(false);
+  });
+
   it('applique la limitation de débit', async () => {
     const limited = baseEnv(db, { RATE_LIMITER: { limit: async () => ({ success: false }) } as unknown as RateLimit });
     expect((await call(limited, '/api/registrations', { body: validRegistration() })).status).toBe(429);

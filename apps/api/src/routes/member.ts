@@ -55,7 +55,7 @@ memberRoutes.use('*', requireTrustedWrite);
 /** Réponse toujours identique : elle ne révèle jamais si une adresse est inscrite. */
 memberRoutes.post('/login', rateLimit('member-login'), async (c) => {
   const { email, turnstileToken } = await parse(c, loginRequestSchema);
-  await verifyTurnstile(c.env, turnstileToken, c.req.header('CF-Connecting-IP'));
+  await verifyTurnstile(c.env, turnstileToken);
   c.executionCtx.waitUntil(
     (async () => {
       const db = c.env.DB;

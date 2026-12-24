@@ -55,6 +55,7 @@ export const form: Dict['form'] = {
     turnstileRequired: 'Please confirm that you are not a robot (security check above).',
   },
   submitErrors: {
+    verifying: 'The security check is restarting. Your registration will be sent automatically: please wait a moment.',
     validation: 'Some answers were not accepted. We took you back to the step to fix.',
     turnstile: 'The security check failed. Please do it again, then confirm once more.',
     rateLimited: 'Too many attempts in a short time. Please wait a few minutes, then try again.',
@@ -301,12 +302,14 @@ export const form: Dict['form'] = {
     },
   },
   turnstile: {
+    retrying: 'The check is taking a little longer. It restarts by itself: please wait a moment.',
+    code: 'Error code: {code}',
     title: 'Security check',
     loading: 'Loading the security check…',
     loadError: 'The security check could not load. Check your Internet connection, then try again.',
     retry: 'Try again',
     expired: 'The check has expired. It will restart: please wait a moment.',
-    failed: 'The security check failed. Please try again.',
+    failed: 'The security check did not succeed. Turn off your VPN or ad blocker if you use one, then try again.',
     done: 'Check passed.',
   },
 };
